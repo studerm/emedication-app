@@ -5,9 +5,9 @@
 
 <h1>Welcome to your Quarkus Renarde 🦊❤️ Application</h1>
 
-{#for fileName in fileNames}
+{#for filePath in filePaths}
 <div>
-    {fileName}
+    {filePath.toAbsolutePath()}
 </div>
 {/for}
 

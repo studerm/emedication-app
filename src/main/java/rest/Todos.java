@@ -32,7 +32,7 @@ public class Todos extends Controller {
         /**
          * This specifies that the Todos/index.html template does not take any parameter
          */
-        public static native TemplateInstance index(List<String> fileNames);
+        public static native TemplateInstance index(List<java.nio.file.Path> filePaths);
         /**
          * This specifies that the Todos/todos.html template takes a todos parameter of type List&lt;Todo&gt;
          */
@@ -43,7 +43,7 @@ public class Todos extends Controller {
     @Path("/renarde")
     public TemplateInstance index() throws IOException  {
         // renders the Todos/index.html template
-        List<String> patientFileNames = fileStorageService.loadEmedDocuments("T001");
+        List<java.nio.file.Path> patientFileNames = fileStorageService.getPatientDocPaths("T001").docPaths();
         return Templates.index(patientFileNames);
     }
 

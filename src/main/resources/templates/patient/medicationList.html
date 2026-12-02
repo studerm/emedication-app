@@ -1,10 +1,10 @@
 {#include main.html}
 {#title}CH:EMED - Medication List{/title}
 
-<h1>CH:EMED - Medication List {patient.pid}</h1>
+<h1>CH:EMED - Medication List {patientDocPaths.patient.pid}</h1>
 
 <div>
-    Patient: {patient.lastName}, {patient.firstName}
+    Patient: {patientDocPaths.patient.lastName}, {patientDocPaths.patient.firstName}
 </div>
 
 <h2>Dokumente</h2>
@@ -16,7 +16,7 @@
         <th>Datum/Zeit</th>
         </thead>
         <tbody>
-        {#for doc in documents}
+        {#for doc in patientDocPaths.docPaths}
         <tr>
             <td>{doc}</td>
             <td>?</td>

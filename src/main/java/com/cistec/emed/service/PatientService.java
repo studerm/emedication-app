@@ -2,28 +2,19 @@ package com.cistec.emed.service;
 
 import com.cistec.emed.model.PatientInfo;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
+import java.io.IOException;
 import java.util.List;
 
-// FIXME: dummy implementation offering a fixed set of test patients
+// TODO: load and cache patient list; add refresh functionality (nice-to-have)
+
 @ApplicationScoped
 public class PatientService {
+    @Inject FileStorageService fileStorageService;
 
-    private static final List<PatientInfo> TEST_PATIENTS = List.of(
-            new PatientInfo("T001", "Gregori", "Benno"),
-            new PatientInfo("T007", "Bond", "James")
-    );
-
-    public List<PatientInfo> listPatients() {
-        return TEST_PATIENTS;
-    }
-
-    // TODO: add method to find a specific patient
-    public PatientInfo getPatient(String pid) {
-        return TEST_PATIENTS.stream()
-                .filter(patient -> pid.equals(patient.pid()))
-                .findFirst()
-                .orElseThrow();
+    public List<PatientInfo> listPatients() throws IOException {
+        return fileStorageService.getPatientInfoList();
     }
 
 }

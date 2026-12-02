@@ -1,5 +1,6 @@
 package com.cistec.emed.ui.controller;
 
+import com.cistec.emed.model.PatientDocPaths;
 import com.cistec.emed.model.PatientInfo;
 import com.cistec.emed.service.FileStorageService;
 import com.cistec.emed.service.PatientService;
@@ -24,11 +25,11 @@ public class PatientController extends Controller {
     @CheckedTemplate(basePath = "patient")
     public static class Templates {
         public static native TemplateInstance search(List<PatientInfo> patients);
-        public static native TemplateInstance medicationList(PatientInfo patient, List<String> documents);
+        public static native TemplateInstance medicationList(PatientDocPaths patientDocPaths);
     }
 
     @Path("/search")
-    public TemplateInstance search() {
+    public TemplateInstance search() throws IOException {
         List<PatientInfo> patients = patientService.listPatients();
         return Templates.search(patients);
     }
@@ -37,9 +38,9 @@ public class PatientController extends Controller {
     public TemplateInstance medicationList(@RestQuery String pid) throws IOException {
         // TODO: validation of param
 
-        PatientInfo patientInfo = patientService.getPatient(pid);
-        List<String> emedDocs = storageService.loadEmedDocuments(pid);
-        return Templates.medicationList(patientInfo, emedDocs);
+
+        PatientDocPaths patientDocPaths = storageService.getPatientDocPaths(pid);
+        return Templates.medicationList(patientDocPaths);
     }
 
 }
