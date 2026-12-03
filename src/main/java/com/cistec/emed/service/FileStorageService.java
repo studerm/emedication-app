@@ -47,7 +47,6 @@ public class FileStorageService {
         try (Stream<Path> stream = Files.list(patientDirPath)) {
             docPaths = stream
                     .filter(file -> !Files.isDirectory(file))
-                    .map(Path::getFileName)
                     .toList();
         }
         return new PatientDocPaths(patientInfo, docPaths);

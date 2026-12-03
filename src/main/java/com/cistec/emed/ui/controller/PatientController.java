@@ -1,7 +1,9 @@
 package com.cistec.emed.ui.controller;
 
+import com.cistec.emed.model.EmedDocument;
 import com.cistec.emed.model.PatientDocPaths;
 import com.cistec.emed.model.PatientInfo;
+import com.cistec.emed.service.EMedService;
 import com.cistec.emed.service.FileStorageService;
 import com.cistec.emed.service.PatientService;
 import io.quarkiverse.renarde.Controller;
@@ -15,17 +17,17 @@ import java.io.IOException;
 import java.util.List;
 
 public class PatientController extends Controller {
-
     @Inject
     PatientService patientService;
-
+    @Inject
+    EMedService eMedService;
     @Inject
     FileStorageService storageService;
 
     @CheckedTemplate(basePath = "patient")
     public static class Templates {
         public static native TemplateInstance search(List<PatientInfo> patients);
-        public static native TemplateInstance medicationList(PatientDocPaths patientDocPaths);
+        public static native TemplateInstance medicationList(PatientInfo patient, List<EmedDocument> emedDocs);
     }
 
     @Path("/search")
@@ -38,9 +40,9 @@ public class PatientController extends Controller {
     public TemplateInstance medicationList(@RestQuery String pid) throws IOException {
         // TODO: validation of param
 
-
         PatientDocPaths patientDocPaths = storageService.getPatientDocPaths(pid);
-        return Templates.medicationList(patientDocPaths);
+        List<EmedDocument> emedDocuments = eMedService.loadEmedDocuments(pid, patientDocPaths.docPaths());
+        return Templates.medicationList(patientDocPaths.patient(), emedDocuments);
     }
 
 }

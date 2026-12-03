@@ -25,6 +25,10 @@ dependencies {
     // Swagger UI
     implementation 'io.quarkus:quarkus-smallrye-openapi'
 
+    // FHIR
+    implementation 'ca.uhn.hapi.fhir:hapi-fhir-base'
+    implementation 'ca.uhn.hapi.fhir:hapi-fhir-structures-r4:8.12.1'
+
     // testing
     testImplementation 'io.quarkus:quarkus-junit5'
     testImplementation 'io.quarkus:quarkus-junit5-mockito'
