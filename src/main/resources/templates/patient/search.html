@@ -13,7 +13,7 @@
         <tbody>
             {#for pat in patients}
             <tr>
-                <td><a href="{uri:PatientController.medicationList}?pid={pat.pid}">{pat.pid}</a></td>
+                <td><a href="{uri:PatientController.overview}?pid={pat.pid}">{pat.pid}</a></td>
                 <td>{pat.lastName}</td>
                 <td>{pat.firstName}</td>
             </tr>

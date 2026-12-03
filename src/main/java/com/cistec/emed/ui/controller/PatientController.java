@@ -27,7 +27,7 @@ public class PatientController extends Controller {
     @CheckedTemplate(basePath = "patient")
     public static class Templates {
         public static native TemplateInstance search(List<PatientInfo> patients);
-        public static native TemplateInstance medicationList(PatientInfo patient, List<EmedDocument> emedDocs);
+        public static native TemplateInstance overview(PatientInfo patient, List<EmedDocument> emedDocs);
     }
 
     @Path("/search")
@@ -37,12 +37,12 @@ public class PatientController extends Controller {
     }
 
     @Path("/medication/list")
-    public TemplateInstance medicationList(@RestQuery String pid) throws IOException {
+    public TemplateInstance overview(@RestQuery String pid) throws IOException {
         // TODO: validation of param
 
         PatientDocPaths patientDocPaths = storageService.getPatientDocPaths(pid);
         List<EmedDocument> emedDocuments = eMedService.loadEmedDocuments(pid, patientDocPaths.docPaths());
-        return Templates.medicationList(patientDocPaths.patient(), emedDocuments);
+        return Templates.overview(patientDocPaths.patient(), emedDocuments);
     }
 
 }
