@@ -3,25 +3,36 @@
   <head>
     <!-- You can pass parameters from your templates to your main template and insert them -->
     <title>{#insert title/}</title>
-    <style type="text/css">
-    .head {
-      border-bottom: 1px solid black;
-      margin-bottom: 1em;
-    }
-    .head div {
-      display: inline-block;
-      margin: 0.5em;
-    }
-    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+    <link rel="stylesheet" href="https://www.w3schools.com/lib/w3-theme-black.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <script src="//scripts/table-sort.js"></script>
     {#insert moreStyles /}
     {#insert moreScripts /}
   </head>
   <body>
-    <div class="head">
-      <!-- You can make links to actions using the uri: namespace -->
-      <div><a href="{uri:PatientController.search}">Patienten-Suche</a></div>
+  <!-- Navbar -->
+  <div class="w3-top">
+    <div class="w3-bar w3-theme w3-top w3-left-align w3-large">
+      <a class="w3-bar-item w3-button w3-right w3-hide-large w3-hover-white w3-large w3-theme-l1" href="javascript:void(0)" onclick="w3_open()"><i class="fa fa-bars"></i></a>
+      <a href="{uri:PatientController.search}">Patienten-Suche</a>
     </div>
-    <!-- This inserts the body of your templates -->
+  </div>
+
+  <!-- Main content -->
+  <div class="w3-main" style="margin-top: 32px; margin-left:16px">
+    {#if flash:message}
+    <div class="alert alert-{flash:messageType ?: 'success'}">
+      {flash:message}
+    </div>
+    {/if}
+
     {#insert /}
+
+    <!-- END MAIN -->
+  </div>
   </body>
 </html>

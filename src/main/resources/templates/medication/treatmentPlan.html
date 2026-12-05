@@ -1,13 +1,8 @@
-#{#include main.html}
+{#include main.html}
 {#title}CH:EMED - Medication Treatment Plan{/title}
 {#moreStyles}
 <style>
-    .tableSimple {
-      text-align: left;
-      margin: 1em;
-    }
     th,td {
-      text-align: center;
       padding-right: 1em;
     }
     .smallerText {
@@ -18,7 +13,11 @@
 
 <h1>Medication Treatment Plan</h1>
 <div>
-    <table class="tableSimple">
+    <table style="margin: 1em; text-align: left;">
+        <tr>
+            <th>Patient</th>
+            <td>{pid}</td>
+        </tr>
         <tr>
             <th>Identifier</th>
             <td>{doc.identifier.value}</td>
@@ -32,7 +31,7 @@
 
 <h2>Medikamente</h2>
 <div>
-    <table class="tableSimple">
+    <table style="margin: 1em; text-align: center;">
         <thead>
         <th>Medikament</th>
         <th>Morgen</th>
@@ -42,6 +41,7 @@
         <th>Einnahme</th>
         <th>Grund</th>
         <th>Gültigkeit</th>
+        <th>Status</th>
         </thead>
         <tbody>
         {#for med in meds}
@@ -54,6 +54,7 @@
             <td>{msg:routeAndPatientText(med.dosage.route, med.dosage.patientInstruction)}</td>
             <td>{med.reasonText}</td>
             <td>{msg:periodText(med.dosage.startDate, med.dosage.endDate)}</td>
+            <td>{med.status.toCode()}</td>
         </tr>
         {/for}
         </tbody>
