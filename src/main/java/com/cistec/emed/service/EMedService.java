@@ -15,7 +15,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.cistec.emed.definitions.ChEmedConst.CODING_SYSTEM_SNOMED;
+import static com.cistec.emed.definitions.ChEmedConst.*;
 import static com.cistec.emed.definitions.EmedDocumentType.bySnomedCode;
 import static com.cistec.emed.service.fhir.EMedFhirHelper.*;
 
@@ -27,27 +27,40 @@ public class EMedService {
     public List<EmedDocument> loadEmedDocuments(String pid, List<Path> documentPaths) throws IOException {
         List<EmedDocument> emedDocuments = new ArrayList<>();
         for (Path path : documentPaths) {
-            Bundle bundle = loadBundle(path);
-            Composition composition = getComposition(bundle);
-            String snomedCode = getTypeBySystem(composition, CODING_SYSTEM_SNOMED);
-            EmedDocument emedDoc = new EmedDocument(
-                    getFirstIdentifier(composition),
-                    bySnomedCode(snomedCode),
-                    toLocalDateTime(composition.getDateElement()),
-                    composition.getStatus().toCode(),
-                    composition,
-                    path);
-            Log.infov("PID={0}: bundle for path={1} contains composition with type={2}", pid, path.toString(), emedDoc.documentType());
-            emedDocuments.add(emedDoc);
+            emedDocuments.add(loadEmedDocument(pid, path));
         }
         return emedDocuments;
     }
 
+    public EmedDocument loadEmedDocument(String pid, Path path) throws IOException {
+        Bundle bundle = loadBundle(path);
+        Composition composition = getComposition(bundle);
+        String snomedCode = getTypeBySystem(composition, CODING_SYSTEM_SNOMED);
+        EmedDocument emedDoc = new EmedDocument(
+                getFirstIdentifier(composition),
+                bySnomedCode(snomedCode),
+                toLocalDateTime(composition.getDateElement()),
+                composition.getStatus().toCode(),
+                composition,
+                path);
+        Log.infov("PID={0}: bundle for path={1} contains composition with type={2}", pid, path.toString(), emedDoc.documentType());
+        return emedDoc;
+    }
+
     public Bundle loadBundle(Path path) throws IOException {
+        String contentType = getContentTypeFromFilename(path);
         try (InputStream is = Files.newInputStream(path)) {
-            return supportService.parseResource("application/fhir+json", is, Bundle.class);
+            return supportService.parseResource(contentType, is, Bundle.class);
         }
     }
 
-    // TODO: private String contentTypeOf(Path path)
+    private String getContentTypeFromFilename(Path path) {
+        String fileName = path.getFileName().toString().toLowerCase();
+        if (fileName.endsWith(".json")) {
+            return CONTENT_TYPE_FHIR_JSON;
+        } else if (fileName.endsWith(".xml")) {
+            return CONTENT_TYPE_FHIR_XML;
+        }
+        throw new IllegalArgumentException("Can't determine content type based on filename: " + fileName);
+    }
 }

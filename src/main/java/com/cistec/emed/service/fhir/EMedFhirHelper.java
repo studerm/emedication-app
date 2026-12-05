@@ -1,9 +1,16 @@
 package com.cistec.emed.service.fhir;
 
+import com.google.common.collect.Lists;
+import io.quarkus.logging.Log;
 import org.hl7.fhir.r4.model.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class EMedFhirHelper {
 
@@ -32,8 +39,34 @@ public class EMedFhirHelper {
                 .getCode();
     }
 
+    public static Optional<Composition.SectionComponent> findOptionalSectionComponentByCodeAndSystem(List<Composition.SectionComponent> sections, String code, String system) {
+        return findSectionComponentsByCodeAndSystem(sections, code, system)
+                .stream()
+                .findFirst();
+    }
+
+    public static List<Composition.SectionComponent> findSectionComponentsByCodeAndSystem(List<Composition.SectionComponent> sections, String code, String system) {
+        return sections
+                .stream()
+                .filter(s -> findCodingByCodeAndSystem(s.getCode(), code, system).isPresent())
+                .collect(Collectors.toList());
+    }
+
+    public static Optional<Coding> findCodingByCodeAndSystem(CodeableConcept codeableConcept, String code, String system) {
+        return codeableConcept
+                .getCoding()
+                .stream()
+                .filter(c -> c.getCode().equalsIgnoreCase(code) && c.getSystem().equalsIgnoreCase(system)).findFirst();
+    }
+
     public static String toText(Identifier identifier) {
         return identifier != null ? identifier.getSystem() + "|" + identifier.getValue() : "(no-identifier)";
+    }
+
+    public static LocalDate toLocalDate(DateTimeType fhirDateTime) {
+        return fhirDateTime.getValue().toInstant()
+                .atZone(ZoneId.of("Europe/Zurich"))
+                .toLocalDate();
     }
 
     public static LocalDateTime toLocalDateTime(DateTimeType fhirDateTime) {
@@ -47,6 +80,7 @@ public class EMedFhirHelper {
     public static Identifier getFirstIdentifier(Resource resource) {
         return switch (resource.getResourceType()) {
             case Composition -> ((Composition) resource).getIdentifier();
+            case MedicationStatement -> ((MedicationStatement) resource).getIdentifierFirstRep();
             /*
             case Immunization -> ((Immunization) resource).getIdentifierFirstRep();
             case AllergyIntolerance -> ((AllergyIntolerance) resource).getIdentifierFirstRep();
@@ -61,5 +95,23 @@ public class EMedFhirHelper {
             default -> null;
         };
     }
+
+    // SEE vaccination-service: map with reference to originating composition might be useful for later aggregation
+    public static <T extends DomainResource> List<T> getResources(List<Composition> compositions, Coding section, Class<T> type) {
+        List<T> referencedResources = Lists.newArrayList();
+        for (Composition composition : compositions) {
+            findOptionalSectionComponentByCodeAndSystem(composition.getSection(), section.getCode(), section.getSystem())
+                    .ifPresent(sc -> sc.getEntry().forEach(ref -> {
+                        if (type.isInstance(ref.getResource())) {
+                            T resource = type.cast(ref.getResource());
+                            Log.infov("getResources: composition={0}, section={1}, resource={2}",
+                                    composition.getIdentifier().getValue(), section.getCode(), Objects.requireNonNull(getFirstIdentifier(resource)).getValue());
+                            referencedResources.add(resource);
+                        }
+                    }));
+        }
+        return referencedResources;
+    }
+
 
 }

@@ -1,8 +1,10 @@
 package com.cistec.emed.definitions;
 
+import io.quarkus.qute.TemplateData;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+@TemplateData(namespace = TemplateData.SIMPLENAME)
 @AllArgsConstructor
 @Getter
 public enum EmedDocumentType {

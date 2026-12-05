@@ -24,7 +24,7 @@ public class PatientController extends Controller {
     @Inject
     FileStorageService storageService;
 
-    @CheckedTemplate(basePath = "patient")
+    @CheckedTemplate(basePath = "patient", requireTypeSafeExpressions = false)
     public static class Templates {
         public static native TemplateInstance search(List<PatientInfo> patients);
         public static native TemplateInstance overview(PatientInfo patient, List<EmedDocument> emedDocs);
@@ -36,7 +36,7 @@ public class PatientController extends Controller {
         return Templates.search(patients);
     }
 
-    @Path("/medication/list")
+    @Path("/patient/overview")
     public TemplateInstance overview(@RestQuery String pid) throws IOException {
         // TODO: validation of param
 
