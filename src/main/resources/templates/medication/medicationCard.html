@@ -38,7 +38,9 @@
             <td>{med.reasonText}</td>
             <td>{msg:periodText(med.dosage.startDate, med.dosage.endDate)}</td>
             <td>{med.status.toCode()}</td>
-            <td>(later)</td>
+            <td>{#for note in med.notes}
+                {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
+                {/for}</td>
         </tr>
         {/for}
         </tbody>

@@ -18,7 +18,7 @@ public abstract class FhirToDomainMapper {
                 .map(ms -> {
                     Medication medication = (Medication) ((Reference) ms.getMedication()).getResource();
                     DosageScheme dosageScheme = mapDosage(ms.getDosage());
-                    return new MedicationSpec(medication, ms.getStatus(), ms.getReasonCodeFirstRep().getText(), dosageScheme);
+                    return new MedicationSpec(medication, ms.getStatus(), ms.getReasonCodeFirstRep().getText(), dosageScheme, ms.getNote());
                 })
                 .toList();
     }
