@@ -81,17 +81,7 @@ public class EMedFhirHelper {
         return switch (resource.getResourceType()) {
             case Composition -> ((Composition) resource).getIdentifier();
             case MedicationStatement -> ((MedicationStatement) resource).getIdentifierFirstRep();
-            /*
-            case Immunization -> ((Immunization) resource).getIdentifierFirstRep();
-            case AllergyIntolerance -> ((AllergyIntolerance) resource).getIdentifierFirstRep();
             case Observation -> ((Observation) resource).getIdentifierFirstRep();
-            case Condition -> ((Condition) resource).getIdentifierFirstRep();
-            case Practitioner -> ((Practitioner) resource).getIdentifierFirstRep();
-            case Organization -> ((Organization) resource).getIdentifierFirstRep();
-            case PractitionerRole -> ((PractitionerRole) resource).getIdentifierFirstRep();
-            case Medication -> ((Medication) resource).getIdentifierFirstRep();
-            case Patient -> ((Patient) resource).getIdentifierFirstRep();
-             */
             default -> null;
         };
     }
@@ -104,7 +94,7 @@ public class EMedFhirHelper {
                     .ifPresent(sc -> sc.getEntry().forEach(ref -> {
                         if (type.isInstance(ref.getResource())) {
                             T resource = type.cast(ref.getResource());
-                            Log.infov("getResources: composition={0}, section={1}, resource={2}",
+                            Log.debugv("getResources: composition={0}, section={1}, resource={2}",
                                     composition.getIdentifier().getValue(), section.getCode(), Objects.requireNonNull(getFirstIdentifier(resource)).getValue());
                             referencedResources.add(resource);
                         }
@@ -113,5 +103,21 @@ public class EMedFhirHelper {
         return referencedResources;
     }
 
+    public static <T extends DomainResource> T getSingleResource(Composition composition, Coding section, Class<T> type) {
+        List<T> referencedResources = Lists.newArrayList();
+        findOptionalSectionComponentByCodeAndSystem(composition.getSection(), section.getCode(), section.getSystem())
+                .ifPresent(sc -> sc.getEntry().forEach(ref -> {
+                    if (type.isInstance(ref.getResource())) {
+                        T resource = type.cast(ref.getResource());
+                        Log.debugv("getResources: composition={0}, section={1}, resource={2}",
+                                composition.getIdentifier().getValue(), section.getCode(), Objects.requireNonNull(getFirstIdentifier(resource)).getValue());
+                        referencedResources.add(resource);
+                    }
+                }));
+        if (referencedResources.size() != 1) {
+            throw new IllegalStateException("Exactly 1 " + type.getSimpleName() + " resource expected, but found " + referencedResources.size());
+        }
+        return referencedResources.getFirst();
+    }
 
 }

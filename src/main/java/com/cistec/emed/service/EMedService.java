@@ -43,7 +43,7 @@ public class EMedService {
                 composition.getStatus().toCode(),
                 composition,
                 path);
-        Log.infov("PID={0}: bundle for path={1} contains composition with type={2}", pid, path.toString(), emedDoc.documentType());
+        Log.debugv("PID={0}: bundle for path={1} contains composition with type={2}", pid, path.toString(), emedDoc.documentType());
         return emedDoc;
     }
 

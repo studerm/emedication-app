@@ -14,6 +14,7 @@ import jakarta.ws.rs.Path;
 import org.jboss.resteasy.reactive.RestQuery;
 
 import java.io.IOException;
+import java.util.Comparator;
 import java.util.List;
 
 public class PatientController extends Controller {
@@ -42,6 +43,7 @@ public class PatientController extends Controller {
 
         PatientDocPaths patientDocPaths = storageService.getPatientDocPaths(pid);
         List<EmedDocument> emedDocuments = eMedService.loadEmedDocuments(pid, patientDocPaths.docPaths());
+        emedDocuments.sort(Comparator.comparing(EmedDocument::dateTime));
         return Templates.overview(patientDocPaths.patient(), emedDocuments);
     }
 
