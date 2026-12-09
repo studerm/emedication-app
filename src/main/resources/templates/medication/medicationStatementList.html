@@ -1,0 +1,56 @@
+{#include main.html}
+{#title}CH:EMED - Medication Card (Statements){/title}
+{#moreStyles}
+<style>
+    th,td {
+      padding-right: 1em;
+    }
+    .smallerText {
+      font-size: smaller;
+    }
+</style>
+{/moreStyles}
+
+<h1>Medication Card (Statements), Patient {pid}</h1>
+<div>
+    <table style="margin: 1em; text-align: center;">
+        <thead>
+        <th>Medikament</th>
+        <th>Morgen</th>
+        <th>Mittag</th>
+        <th>Abend</th>
+        <th>Nacht</th>
+        <th>Einnahme</th>
+        <th>Grund</th>
+        <th>Gültigkeit</th>
+        <th>Status</th>
+        <th>Kommentar</th>
+        </thead>
+        <tbody>
+        {#for ms in medicationStatements}
+        {#let dosage=fhir:dosageScheme(ms.dosage)}
+        <tr>
+            <td>{ms.medicationText()}</td>
+            <td>{dosage.morning}{#if dosage.morning}<div class="smallerText">{m:'' + dosage.unit}</div>{/if}</td>
+            <td>{dosage.noon}{#if dosage.noon}<div class="smallerText">{m:'' + dosage.unit}</div>{/if}</td>
+            <td>{dosage.evening}{#if dosage.evening}<div class="smallerText">{m:'' + dosage.unit}</div>{/if}</td>
+            <td>{dosage.night}{#if dosage.night}<div class="smallerText">{m:'' + dosage.unit}</div>{/if}</td>
+            <td>{msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</td>
+            <td>{ms.reasonCodeFirstRep.text}</td>
+            <td>{msg:periodText(dosage.startDate, dosage.endDate)}</td>
+            <td>{ms.status.toCode()}</td>
+            <td>{#for note in ms.note}
+                {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
+                {/for}</td>
+        </tr>
+        <tr>
+            <td style="text-align: right;">Quelle</td>
+            <td colspan="9" style="text-align: left;">{ms.informationSourceText()}</td>
+        </tr>
+        {/let}
+        {/for}
+        </tbody>
+    </table>
+</div>
+
+{/include}

@@ -45,6 +45,7 @@
         <th>Grund</th>
         <th>Gültigkeit</th>
         <th>Status</th>
+        <th>Kommentar</th>
         </thead>
         <tbody>
         {#for ms in medicationStatements}
@@ -59,11 +60,13 @@
             <td>{ms.reasonCodeFirstRep.text}</td>
             <td>{msg:periodText(dosage.startDate, dosage.endDate)}</td>
             <td>{ms.status.toCode()}</td>
+            <td>{#for note in ms.note}
+                {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
+                {/for}</td>
         </tr>
         <tr>
-            <td></td>
             <td style="text-align: right;">Quelle</td>
-            <td colspan="7" style="text-align: left;">{ms.informationSourceText()}</td>
+            <td colspan="9" style="text-align: left;">{ms.informationSourceText()}</td>
         </tr>
         {/let}
         {/for}
