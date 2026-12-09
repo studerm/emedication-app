@@ -34,6 +34,7 @@ public class MedicationCardController extends Controller {
         public static native TemplateInstance medicationCard(String pid, List<MedicationSpec> meds);
     }
 
+    // TODO: switch to presentation of FHIR resources
     @Path("/emed/medicationcard")
     public TemplateInstance medicationCard(@RestQuery String pid) throws IOException {
         Log.info("PID=" + pid + ", showing medication card statements");

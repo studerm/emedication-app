@@ -1,5 +1,5 @@
 {#include main.html}
-{#title}CH:EMED - Medication Treatment Plan{/title}
+{#title}CH:EMED - Medication Treatment Plan FHIR{/title}
 {#moreStyles}
 <style>
     th,td {
@@ -11,7 +11,7 @@
 </style>
 {/moreStyles}
 
-<h1>Medication Treatment Plan</h1>
+<h1>Medication Treatment Plan FHIR</h1>
 <div>
     <table style="margin: 1em; text-align: left;">
         <tr>
@@ -19,17 +19,20 @@
             <td>{pid}</td>
         </tr>
         <tr>
-            <th>Identifier</th>
-            <td>{doc.identifier.value}</td>
+            <th>Composition.identifier</th>
+            <td>{composition.identifier.value}</td>
         </tr>
         <tr>
-            <th>Datum/Zeit</th>
-            <td>{doc.dateTime.uiText}</td>
+            <th>Composition.type</th>
+            <td>{fhir:getTypeBySystem(composition, 'http://snomed.info/sct')}</td>
+        </tr>
+        <tr>
+            <th>Composition.dateTime</th>
+            <td>{fhir:toLocalDateTime(composition.dateElement).uiText()}</td>
         </tr>
     </table>
 </div>
 
-<h2>Medikamente</h2>
 <div>
     <table style="margin: 1em; text-align: center;">
         <thead>
@@ -44,24 +47,28 @@
         <th>Status</th>
         </thead>
         <tbody>
-        {#for med in meds}
+        {#for ms in medicationStatements}
+        {#let dosage=fhir:dosageScheme(ms.dosage)}
         <tr>
-            <td>{med.medication.uiText()}</td>
-            <td>{med.dosage.morning}{#if med.dosage.morning}<div class="smallerText">{m:'' + med.dosage.unit}</div>{/if}</td>
-            <td>{med.dosage.noon}{#if med.dosage.noon}<div class="smallerText">{m:'' + med.dosage.unit}</div>{/if}</td>
-            <td>{med.dosage.evening}{#if med.dosage.evening}<div class="smallerText">{m:'' + med.dosage.unit}</div>{/if}</td>
-            <td>{med.dosage.night}{#if med.dosage.night}<div class="smallerText">{m:'' + med.dosage.unit}</div>{/if}</td>
-            <td>{msg:routeAndPatientText(med.dosage.route, med.dosage.patientInstruction)}</td>
-            <td>{med.reasonText}</td>
-            <td>{msg:periodText(med.dosage.startDate, med.dosage.endDate)}</td>
-            <td>{med.status.toCode()}</td>
+            <td>{ms.medicationText()}</td>
+            <td>{dosage.morning}{#if dosage.morning}<div class="smallerText">{m:'' + dosage.unit}</div>{/if}</td>
+            <td>{dosage.noon}{#if dosage.noon}<div class="smallerText">{m:'' + dosage.unit}</div>{/if}</td>
+            <td>{dosage.evening}{#if dosage.evening}<div class="smallerText">{m:'' + dosage.unit}</div>{/if}</td>
+            <td>{dosage.night}{#if dosage.night}<div class="smallerText">{m:'' + dosage.unit}</div>{/if}</td>
+            <td>{msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</td>
+            <td>{ms.reasonCodeFirstRep.text}</td>
+            <td>{msg:periodText(dosage.startDate, dosage.endDate)}</td>
+            <td>{ms.status.toCode()}</td>
         </tr>
+        <tr>
+            <td></td>
+            <td style="text-align: right;">Quelle</td>
+            <td colspan="7" style="text-align: left;">{ms.informationSourceText()}</td>
+        </tr>
+        {/let}
         {/for}
         </tbody>
     </table>
 </div>
-
-Erweiterung: PractitionerRole (informationSource)
-Erweiterung: Details zu Medication
 
 {/include}

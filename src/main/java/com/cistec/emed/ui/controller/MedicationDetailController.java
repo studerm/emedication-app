@@ -1,7 +1,5 @@
 package com.cistec.emed.ui.controller;
 
-import com.cistec.emed.model.EmedDocument;
-import com.cistec.emed.model.MedicationSpec;
 import com.cistec.emed.service.EMedService;
 import io.quarkiverse.renarde.Controller;
 import io.quarkus.logging.Log;
@@ -19,26 +17,25 @@ import java.nio.file.Paths;
 import java.util.List;
 
 import static com.cistec.emed.definitions.ChEmedConst.DOC_SECTION_MTP;
+import static com.cistec.emed.service.fhir.EMedFhirHelper.getComposition;
 import static com.cistec.emed.service.fhir.EMedFhirHelper.getResources;
-import static com.cistec.emed.service.mapper.FhirToDomainMapper.mapMedicationStatements;
 
 public class MedicationDetailController extends Controller {
     @Inject
     EMedService eMedService;
 
-    @CheckedTemplate(basePath = "medication")
+    @CheckedTemplate(basePath = "medication", requireTypeSafeExpressions = false)
     public static class Templates {
-        public static native TemplateInstance treatmentPlan(String pid, EmedDocument doc, List<MedicationSpec> meds);
+        public static native TemplateInstance treatmentPlan(String pid, Composition composition, List<MedicationStatement> medicationStatements);
     }
 
     @POST
     @Path("/emed/treatmentplan")
     public TemplateInstance treatmentPlan(@RestQuery String pid, @RestForm("path") String path) throws IOException {
         Log.info("PID=" + pid + ", showing MTP details for path=" + path);
-        EmedDocument emedDocument = eMedService.loadEmedDocument(pid, Paths.get(path));
-        List<MedicationStatement> medicationStatements = getResources(List.of(emedDocument.composition()), DOC_SECTION_MTP, MedicationStatement.class);
-        List<MedicationSpec> medicationSpecs = mapMedicationStatements(medicationStatements);
-        return Templates.treatmentPlan(pid, emedDocument, medicationSpecs);
+        Bundle bundle = eMedService.loadBundle(Paths.get(path));
+        Composition composition = getComposition(bundle);
+        List<MedicationStatement> medicationStatements = getResources(List.of(composition), DOC_SECTION_MTP, MedicationStatement.class);
+        return Templates.treatmentPlan(pid, composition, medicationStatements);
     }
-
 }

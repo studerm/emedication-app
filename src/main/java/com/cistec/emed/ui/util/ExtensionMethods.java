@@ -1,9 +1,7 @@
 package com.cistec.emed.ui.util;
 
 import io.quarkus.qute.TemplateExtension;
-import org.hl7.fhir.r4.model.CodeableConcept;
-import org.hl7.fhir.r4.model.Coding;
-import org.hl7.fhir.r4.model.Medication;
+import org.hl7.fhir.r4.model.*;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -26,6 +24,11 @@ public class ExtensionMethods {
 
     // -- CH:EMED specific methods ---
 
+    public static String medicationText(MedicationStatement statement) {
+        Medication medication = (Medication) ((Reference) statement.getMedication()).getResource();
+        return medication != null ? uiText(medication) : "?";
+    }
+
     public static String uiText(Medication medication) {
         CodeableConcept codeableConcept = medication.getCode();
         if (codeableConcept.hasCoding()) {
@@ -38,5 +41,31 @@ public class ExtensionMethods {
             return codeableConcept.getText();
         }
         return "?";
+    }
+
+    public static String informationSourceText(MedicationStatement statement) {
+        Resource isRes = (Resource) statement.getInformationSource().getResource();
+        return switch (isRes.getResourceType()) {
+            case PractitionerRole -> {
+                PractitionerRole pr = (PractitionerRole) isRes;
+                yield humanNameText(((Practitioner) pr.getPractitioner().getResource()).getNameFirstRep()) +
+                        " (" + ((Organization) pr.getOrganization().getResource()).getName() + ")";
+            }
+            case Patient -> "PAT";
+            case RelatedPerson -> "RELP";
+            default -> "unknown (" + isRes.fhirType() + ")";
+        };
+    }
+
+    public static String humanNameText(HumanName humanName) {
+        StringBuilder builder = new StringBuilder();
+        if (humanName.hasPrefix()) {
+            builder.append(humanName.getPrefix()).append(" ");
+        }
+        builder.append(humanName.getFamily());
+        if (humanName.hasGiven()) {
+            builder.append(", ").append(humanName.getGivenAsSingleString());
+        }
+        return builder.toString();
     }
 }

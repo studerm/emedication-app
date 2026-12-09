@@ -47,6 +47,10 @@ public class FileStorageService {
         try (Stream<Path> stream = Files.list(patientDirPath)) {
             docPaths = stream
                     .filter(file -> !Files.isDirectory(file))
+                    .filter(file -> {
+                        String fileName = file.getFileName().toString().toLowerCase();
+                        return fileName.endsWith(".json") || fileName.endsWith(".xml");
+                    })
                     .toList();
         }
         return new PatientDocPaths(patientInfo, docPaths);

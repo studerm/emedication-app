@@ -1,7 +1,9 @@
 package com.cistec.emed.service.fhir;
 
+import com.cistec.emed.model.DosageScheme;
 import com.google.common.collect.Lists;
 import io.quarkus.logging.Log;
+import io.quarkus.qute.TemplateExtension;
 import org.hl7.fhir.r4.model.*;
 
 import java.time.LocalDate;
@@ -12,6 +14,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static com.cistec.emed.service.mapper.FhirToDomainMapper.mapDosage;
+
+@TemplateExtension(namespace = "fhir")
 public class EMedFhirHelper {
 
     private EMedFhirHelper() {
@@ -118,6 +123,11 @@ public class EMedFhirHelper {
             throw new IllegalStateException("Exactly 1 " + type.getSimpleName() + " resource expected, but found " + referencedResources.size());
         }
         return referencedResources.getFirst();
+    }
+
+    // TODO: move mapDosage() code to this method once the mapper isn't needed anymore
+    public static DosageScheme dosageScheme(List<Dosage> dosageList) {
+        return mapDosage(dosageList);
     }
 
 }
