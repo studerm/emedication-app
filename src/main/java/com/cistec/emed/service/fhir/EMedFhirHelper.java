@@ -89,6 +89,9 @@ public class EMedFhirHelper {
             case Composition -> ((Composition) resource).getIdentifier();
             case MedicationStatement -> ((MedicationStatement) resource).getIdentifierFirstRep();
             case Observation -> ((Observation) resource).getIdentifierFirstRep();
+            case Patient -> ((Patient) resource).getIdentifierFirstRep();
+            case Organization -> ((Organization) resource).getIdentifierFirstRep();
+            case PractitionerRole -> ((PractitionerRole) resource).getIdentifierFirstRep();
             default -> null;
         };
     }

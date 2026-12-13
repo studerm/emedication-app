@@ -6,6 +6,9 @@ public interface ChEmedConst {
     String CODING_SYSTEM_LOINC = "http://loinc.org";
     String CODING_SYSTEM_SNOMED = "http://snomed.info/sct";
 
+    String IDENTIFIER_SYSTEM_UUID = "urn:ietf:rfc:3986";
+    String IDENTIFIER_SYSTEM_GLN = "urn:oid:2.51.1.3";
+
     // content types
     String CONTENT_TYPE_FHIR_JSON = "application/fhir+json";
     String CONTENT_TYPE_FHIR_XML = "application/fhir+xml";
@@ -13,6 +16,8 @@ public interface ChEmedConst {
     // codings of document sections
     Coding DOC_SECTION_MTP = new Coding(CODING_SYSTEM_LOINC, "77604-7", "Medication treatment plan.brief Document");
     Coding DOC_SECTION_PADV = new Coding(CODING_SYSTEM_LOINC, "61357-0", "Medication pharmaceutical advice.brief Document");
+
+    Coding DOC_SECTION_MEDICATION_STATEMENTS = new Coding(CODING_SYSTEM_LOINC, "10160-0", "History of Medication use Narrative");
 
     // extension urls
     String EXT_URL_MTP = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-ext-treatmentplan";
@@ -22,4 +27,21 @@ public interface ChEmedConst {
     String EXT_URL_CHANGED_MED_STATEMENT = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-ext-medicationstatement-changed";
     String EXT_URL_CHANGED_MED_REQUEST = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-ext-medicationrequest-changed";
 
+    String EXT_URL_CONFIDENTIALITY_CODE = "http://fhir.ch/ig/ch-core/StructureDefinition/ch-ext-epr-confidentialitycode";
+
+    // profiles
+    String PROFILE_MEDICATION_CARD_BUNDLE = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-document-medicationcard";
+    String PROFILE_MEDICATION_CARD_COMPOSITION = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-composition-medicationcard";
+
+    String PROFILE_MEDICATION_CARD_MED_STATEMENT = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationstatement-card";
+
+    String PROFILE_PRACTITIONER = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-practitioner";
+    String PROFILE_ORGANIZATION = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-organization";
+
+    // composition codings
+    Coding CODING_MEDICATION_CARD_COMPOSITION_LOINC = new Coding(CODING_SYSTEM_LOINC, "56445-0", "Medication summary Document");
+    Coding CODING_MEDICATION_CARD_COMPOSITION_SNOMED = new Coding(CODING_SYSTEM_SNOMED, "736378000", "Medication management plan (record artifact)");
+
+    // various codings
+    Coding CODING_CONFIDENTIALITY_NORMAL = new Coding(CODING_SYSTEM_SNOMED, "17621005", "Normal (qualifier value)");
 }

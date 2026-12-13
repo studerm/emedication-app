@@ -3,6 +3,7 @@ package com.cistec.emed.service.aggregation;
 import com.cistec.emed.definitions.EmedDocumentType;
 import com.cistec.emed.model.EmedDocument;
 import com.cistec.emed.model.fhir.PADVCode;
+import com.google.common.collect.Lists;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.hl7.fhir.r4.model.*;
@@ -16,8 +17,6 @@ import static com.cistec.emed.service.fhir.EMedFhirHelper.*;
 @ApplicationScoped
 public class MedicationCardAggregator {
 
-    // TODO: return value to be changed > list of MedicationStatement? maybe including link to containing Composition?
-    // TODO - option: return complete Med.Card bundle?
     public List<MedicationStatement> aggregateResources(List<EmedDocument> documents) {
         List<Composition> mtpDocs = filterAndSortByDate(documents, EmedDocumentType.MEDICATION_TREATMENT_PLAN);
         List<Composition> padvDocs = filterAndSortByDate(documents, EmedDocumentType.PHARMACEUTICAL_ADVICE);
@@ -69,12 +68,9 @@ public class MedicationCardAggregator {
                 .toList();
         medicationStatements.addAll(unchangedMedicalStatements);
 
-        // TODO: update profile to 'http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationstatement-card'
         // update profile, maybe apply sorting
-        /*
-        medicationStatements.forEach(
-                ms -> ms.getMeta().setP
-        ); */
+        List<CanonicalType> updatedProfile = Lists.newArrayList(new CanonicalType(PROFILE_MEDICATION_CARD_MED_STATEMENT));
+        medicationStatements.forEach(ms -> ms.getMeta().setProfile(updatedProfile));
 
         Log.infov("End of aggregation: {0} medical statements", medicationStatements.size());
         return medicationStatements;
