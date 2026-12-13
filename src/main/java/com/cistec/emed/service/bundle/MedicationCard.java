@@ -28,6 +28,8 @@ public class MedicationCard extends BundleBuilder {
         // composition with sections for comments, medication statements and PDF
         composition = initializeComposition(identifier);
 
+        // TODO: add PDF representation section
+
         Composition.SectionComponent medicationStatementSection = new Composition.SectionComponent();
         medicationStatementSection.setTitle("Medikamentenliste");
         medicationStatementSection.setCode(new CodeableConcept(DOC_SECTION_MEDICATION_STATEMENTS));
@@ -36,8 +38,11 @@ public class MedicationCard extends BundleBuilder {
         }
         composition.addSection(medicationStatementSection);
 
-        // TODO: add comments section
-        // TODO: add PDF representation section
+        // TODO: annotation section - not sure what to add ...
+        Composition.SectionComponent annotationSection = new Composition.SectionComponent();
+        annotationSection.setTitle("Kommentar");
+        annotationSection.setCode(new CodeableConcept(DOC_SECTION_ANNOTATIONS));
+        composition.addSection(annotationSection);
 
         addAsBundleComponent(composition);
         addToBundle(subject);

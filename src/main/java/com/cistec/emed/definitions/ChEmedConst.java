@@ -18,6 +18,7 @@ public interface ChEmedConst {
     Coding DOC_SECTION_PADV = new Coding(CODING_SYSTEM_LOINC, "61357-0", "Medication pharmaceutical advice.brief Document");
 
     Coding DOC_SECTION_MEDICATION_STATEMENTS = new Coding(CODING_SYSTEM_LOINC, "10160-0", "History of Medication use Narrative");
+    Coding DOC_SECTION_ANNOTATIONS = new Coding(CODING_SYSTEM_LOINC, "48767-8", "Annotation comment [Interpretation] Narrative");
 
     // extension urls
     String EXT_URL_MTP = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-ext-treatmentplan";

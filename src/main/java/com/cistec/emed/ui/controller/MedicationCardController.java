@@ -13,7 +13,10 @@ import io.quarkus.logging.Log;
 import io.quarkus.qute.CheckedTemplate;
 import io.quarkus.qute.TemplateInstance;
 import jakarta.inject.Inject;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Response;
 import org.hl7.fhir.r4.model.*;
 import org.jboss.resteasy.reactive.RestQuery;
 
@@ -40,26 +43,37 @@ public class MedicationCardController extends Controller {
     }
 
     @Path("/emed/medication-statements")
-    public TemplateInstance medicationStatementList(@RestQuery String pid) throws IOException {
-        Log.info("PID=" + pid + ", showing medication card statements");
-        PatientDocPaths patientDocPaths = storageService.getPatientDocPaths(pid);
-        List<EmedDocument> emedDocuments = eMedService.loadEmedDocuments(pid, patientDocPaths.docPaths());
+    public TemplateInstance medicationStatementList(@NotBlank @RestQuery String pid) throws IOException {
+        Log.infov("PID={0}: showing medication card statements", pid);
+        List<MedicationStatement> medicationStatements = getMedicationStatementsFor(pid);
+        return Templates.medicationStatementList(pid, medicationStatements);
+    }
 
-        List<MedicationStatement> medicationStatements = medicationCardAggregator.aggregateResources(emedDocuments);
-
+    @Path("/emed/medicationcard")
+    @Produces(value = "application/fhir+json")
+    public Response createMedicationCard(@NotBlank @RestQuery String pid, @RestQuery boolean download) throws IOException {
+        Log.infov("PID={0}: Downloading medication card (FHIR Json)", pid);
+        List<MedicationStatement> medicationStatements = getMedicationStatementsFor(pid);
         Bundle medicationCard = new MedicationCard()
                 .setSubject((Patient) medicationStatements.getFirst().getSubject().getResource())
                 .setAuthor(buildDemoAuthor())
                 .setMedicationStatements(medicationStatements)
                 .build();
-
-        Log.info("*** MEDICATION CARD:\n" + fhirSupportService.getBundleJson(medicationCard));
-
-        return Templates.medicationStatementList(pid, medicationStatements);
+        String bundleJson = fhirSupportService.getBundleJson(medicationCard);
+        if (download) {
+            String contentDispositionValue = "attachment; filename=\"medication-card_" + pid + "_" + System.currentTimeMillis() + ".json\"";
+            return Response.ok(bundleJson)
+                    .header("Content-Disposition", contentDispositionValue)
+                    .build();
+        }
+        return Response.ok(bundleJson).build();
     }
 
-    // TODO: support MedicationCard download (or presentation in UI)
-    //  @Path("/emed/medicationcard")
+    private List<MedicationStatement> getMedicationStatementsFor(String pid) throws IOException {
+        PatientDocPaths patientDocPaths = storageService.getPatientDocPaths(pid);
+        List<EmedDocument> emedDocuments = eMedService.loadEmedDocuments(pid, patientDocPaths.docPaths());
+        return medicationCardAggregator.aggregateResources(emedDocuments);
+    }
 
     // TODO: move to Repository
     private PractitionerRole buildDemoAuthor() {

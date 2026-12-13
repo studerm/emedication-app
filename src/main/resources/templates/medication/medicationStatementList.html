@@ -11,7 +11,8 @@
 </style>
 {/moreStyles}
 
-<h1>Medication Card (Statements), Patient {pid}</h1>
+<h1>Aktuelle Medikation - Patient {pid}</h1>
+<h3>Medication Statements</h3>
 <div>
     <table style="margin: 1em; text-align: center;">
         <thead>
@@ -53,4 +54,14 @@
     </table>
 </div>
 
+<h3>Dokumente</h3>
+<div>
+    <table class="tableSimple">
+        <tr>
+            <th>Medication Card</th>
+            <td><a href="{uri:MedicationCardController.createMedicationCard(pid, true)}">Download</a></td>
+            <td><a href="{uri:MedicationCardController.createMedicationCard(pid, false)}" target="_blank">Anzeigen</a></td>
+        </tr>
+    </table>
+</div>
 {/include}
