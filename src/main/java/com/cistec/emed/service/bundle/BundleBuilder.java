@@ -1,5 +1,6 @@
 package com.cistec.emed.service.bundle;
 
+import com.cistec.emed.config.FhirConfig;
 import io.quarkus.logging.Log;
 import org.hl7.fhir.r4.model.*;
 
@@ -12,10 +13,7 @@ import static com.cistec.emed.service.fhir.EMedFhirHelper.getFirstIdentifier;
 public abstract class BundleBuilder {
 
     // protected final NarrativeGenerator narrativeGenerator;
-    // protected final FhirConfig config;
-
-    // TODO: move to config
-    String fhirServerUrl = "http://test.fhir.ch/r4/";
+    protected final FhirConfig config;
 
     // input data
     protected Composition composition;
@@ -30,10 +28,10 @@ public abstract class BundleBuilder {
     protected final Map<String, String> addedResourceKeys = new HashMap<>();
     protected final Bundle bundle = new Bundle();
 
-    /* protected BundleBuilder(NarrativeGenerator narrativeGenerator, FhirConfig config) {
-        this.narrativeGenerator = narrativeGenerator;
+    protected BundleBuilder(/*NarrativeGenerator narrativeGenerator,*/ FhirConfig config) {
+        //this.narrativeGenerator = narrativeGenerator;
         this.config = config;
-    } */
+    }
 
     public abstract Bundle build();
 
@@ -97,7 +95,7 @@ public abstract class BundleBuilder {
     protected void addAsBundleComponent(Resource resource) {
         Bundle.BundleEntryComponent bundleEntryComponent = new Bundle.BundleEntryComponent();
         bundleEntryComponent.setResource(resource);
-        bundleEntryComponent.setFullUrl(fhirServerUrl + resource.getResourceType().name() + "/" + resource.getIdElement().getIdPart());
+        bundleEntryComponent.setFullUrl(config.getResourceBasePath() + resource.getResourceType().name() + "/" + resource.getIdElement().getIdPart());
         bundle.getEntry().add(bundleEntryComponent);
     }
 

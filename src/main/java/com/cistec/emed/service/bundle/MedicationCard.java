@@ -1,5 +1,6 @@
 package com.cistec.emed.service.bundle;
 
+import com.cistec.emed.config.FhirConfig;
 import org.hl7.fhir.r4.model.*;
 
 import java.util.Date;
@@ -12,6 +13,10 @@ public class MedicationCard extends BundleBuilder {
     private Patient subject;
     private PractitionerRole author; // simplification: Device, Patient, RelatedPerson not supported
     private List<MedicationStatement> medicationStatements;
+
+    public MedicationCard(FhirConfig config) {
+        super(config);
+    }
 
     @Override
     public Bundle build() {
