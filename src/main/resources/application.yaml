@@ -23,3 +23,13 @@ quarkus:
 application:
   storage:
     base-directory: /Users/marco/tmp/emed-storage
+  fhir:
+    resource-base-path: http://test.fhir.ch/r4/
+  hpd:
+    practitioners:
+      - practitioner-gln: 7601003961638
+        practitioner-lastname: Studer
+        practitioner-firstname: Marco
+        organization-gln: 7601001405059
+        organization-name: COM Spital
+        relation-uuid: 8186f4f3-9f28-439f-93db-2a158fa7e81f
