@@ -18,17 +18,17 @@
   <div class="w3-top">
     <div class="w3-bar w3-theme w3-top w3-left-align w3-large">
       <a class="w3-bar-item w3-button w3-right w3-hide-large w3-hover-white w3-large w3-theme-l1" href="javascript:void(0)" onclick="w3_open()"><i class="fa fa-bars"></i></a>
-      <a href="{uri:PatientController.search}">Suche</a>
+      <a href="{uri:PatientController.search}" class="w3-bar-item w3-button w3-hide-small w3-hover-white">Suche</a>
       {#if http:param('pid')}
-      <a href="{uri:PatientController.overview}?pid={http:param('pid')}">Patient {http:param('pid')}</a>
-      <a href="{uri:MedicationCardController.medicationStatementList(http:param('pid'))}">Aktuelle Medikation</a>
-      <span style="pointer-events: none;"><a href="#">Medikationshistorie (später)</a></span>
+      <a href="{uri:PatientController.overview}?pid={http:param('pid')}" class="w3-bar-item w3-button w3-hide-small w3-hover-white">Patient {http:param('pid')}</a>
+      <a href="{uri:MedicationCardController.medicationStatementList(http:param('pid'))}" class="w3-bar-item w3-button w3-hide-small w3-hover-white">Aktuelle Medikation</a>
+      <span style="pointer-events: none;"><a href="#" class="w3-bar-item w3-button w3-hide-small w3-hover-white">Medikationshistorie (später)</a></span>
       {/if}
     </div>
   </div>
 
   <!-- Main content -->
-  <div class="w3-main" style="margin-top: 32px; margin-left:16px">
+  <div class="w3-main" style="margin-top: 48px; margin-left:16px">
     {#if flash:message}
     <div class="alert alert-{flash:messageType ?: 'success'}">
       {flash:message}
