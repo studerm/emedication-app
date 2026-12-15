@@ -32,23 +32,16 @@
     </table>
 </div>
 
-<h2>Anwendungsfälle</h2>
+<h2>Erstellung von Dokumenten</h2>
 <div>
     <table class="tableSimple">
         <tr>
-            <th>Aktuelle Medikation (Medication Card)</th>
-            <td><a href="{uri:MedicationCardController.medicationStatementList(patient.pid)}" target="_blank">Anzeigen</a></td>
+            <th>Medication Card</th>
+            <td><a href="{uri:MedicationCardController.createMedicationCard(patient.pid, true)}">Download</a></td>
+            <td><a href="{uri:MedicationCardController.createMedicationCard(patient.pid, false)}" target="_blank">Anzeigen</a></td>
         </tr>
         <tr>
-            <th>Medikationshistorie (Medication List)</th>
-            <td>(später)</td>
-        </tr>
-        <tr>
-            <th>Rezepte (Medication Prescription)</th>
-            <td>(später)</td>
-        </tr>
-        <tr>
-            <th>Abgaben (Medication Dispense)</th>
+            <th>Medication List</th>
             <td>(später)</td>
         </tr>
     </table>
