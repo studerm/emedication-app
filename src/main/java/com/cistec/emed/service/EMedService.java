@@ -54,6 +54,11 @@ public class EMedService {
         }
     }
 
+    public String loadBundleJson(Path path) throws IOException {
+        Bundle bundle = loadBundle(path);
+        return supportService.getBundleJson(bundle);
+    }
+
     private String getContentTypeFromFilename(Path path) {
         String fileName = path.getFileName().toString().toLowerCase();
         if (fileName.endsWith(".json")) {

@@ -57,6 +57,7 @@
         <th>Status</th>
         <th>Identifier</th>
         <th></th>
+        <th></th>
         </thead>
         <tbody>
         {#for doc in emedDocs}
@@ -66,13 +67,8 @@
             <td>{doc.dateTime.uiText}</td>
             <td>{doc.status}</td>
             <td>{doc.identifier.value}</td>
-            <td>{#if doc.documentType == EmedDocumentType:MEDICATION_TREATMENT_PLAN}
-                {#form uri:MedicationDetailController.treatmentPlan(patient.pid) id="mtpDetailsForm"}
-                <input type="hidden" name="path" value="{doc.path}" />
-                <button type="submit">Details</button>
-                {/form}
-                {/if}
-            </td>
+            <td><a href="{uri:PatientController.getDocument(patient.pid, doc.path.toString(), true)}">Download</a></td>
+            <td><a href="{uri:PatientController.getDocument(patient.pid, doc.path.toString(), false)}" target="_blank">Anzeigen</a></td>
         </tr>
         {/for}
         </tbody>

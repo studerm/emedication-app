@@ -7,13 +7,17 @@ import com.cistec.emed.service.EMedService;
 import com.cistec.emed.service.FileStorageService;
 import com.cistec.emed.service.PatientService;
 import io.quarkiverse.renarde.Controller;
+import io.quarkus.logging.Log;
 import io.quarkus.qute.CheckedTemplate;
 import io.quarkus.qute.TemplateInstance;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Response;
 import org.jboss.resteasy.reactive.RestQuery;
 
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.util.Comparator;
 import java.util.List;
 
@@ -46,5 +50,21 @@ public class PatientController extends Controller {
         emedDocuments.sort(Comparator.comparing(EmedDocument::dateTime));
         return Templates.overview(patientDocPaths.patient(), emedDocuments);
     }
+
+    @Path("/patient/document")
+    @Produces(value = "application/fhir+json")
+    public Response getDocument(@RestQuery String pid, @RestQuery("path") String path, @RestQuery boolean download) throws IOException {
+        Log.infov("PID={0}: Downloading document with path={1}", pid, path);
+        java.nio.file.Path bundlePath = Paths.get(path);
+        String bundleJson = eMedService.loadBundleJson(bundlePath);
+        if (download) {
+            String contentDispositionValue = "attachment; filename=\"" + pid + "_" + bundlePath.getFileName() + "\"";
+            return Response.ok(bundleJson)
+                    .header("Content-Disposition", contentDispositionValue)
+                    .build();
+        }
+        return Response.ok(bundleJson).build();
+    }
+
 
 }
