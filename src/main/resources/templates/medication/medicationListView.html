@@ -1,0 +1,30 @@
+{#include main.html}
+{#title}CH:EMED - Medication Card (Statements){/title}
+{#moreStyles}
+<style>
+    th,td {
+      padding-right: 1em;
+    }
+    .smallerText {
+      font-size: smaller;
+    }
+</style>
+{/moreStyles}
+
+<h1>Historie - Patient {pid}</h1>
+<h3>Medication Statements etc...</h3>
+<div>
+    ...
+</div>
+
+<h3>Dokumente</h3>
+<div>
+    <table class="tableSimple">
+        <tr>
+            <th>Medication List</th>
+            <td><a href="{uri:MedicationListController.createMedicationList(pid, true)}">Download</a></td>
+            <td><a href="{uri:MedicationListController.createMedicationList(pid, false)}" target="_blank">Anzeigen</a></td>
+        </tr>
+    </table>
+</div>
+{/include}

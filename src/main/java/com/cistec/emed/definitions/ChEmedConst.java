@@ -16,6 +16,8 @@ public interface ChEmedConst {
     // codings of document sections
     Coding DOC_SECTION_MTP = new Coding(CODING_SYSTEM_LOINC, "77604-7", "Medication treatment plan.brief Document");
     Coding DOC_SECTION_PADV = new Coding(CODING_SYSTEM_LOINC, "61357-0", "Medication pharmaceutical advice.brief Document");
+    Coding DOC_SECTION_PRE = new Coding(CODING_SYSTEM_LOINC, "57828-6", "Prescription list");
+    Coding DOC_SECTION_DIS = new Coding(CODING_SYSTEM_LOINC, "60590-7", "Medication dispensed.brief Document");
 
     Coding DOC_SECTION_MEDICATION_STATEMENTS = new Coding(CODING_SYSTEM_LOINC, "10160-0", "History of Medication use Narrative");
     Coding DOC_SECTION_ANNOTATIONS = new Coding(CODING_SYSTEM_LOINC, "48767-8", "Annotation comment [Interpretation] Narrative");
@@ -24,6 +26,7 @@ public interface ChEmedConst {
     String EXT_URL_MTP = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-ext-treatmentplan";
     String EXT_URL_PRE = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-ext-prescription";
     String EXT_URL_DIS = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-ext-dispense";
+    String EXT_URL_PADV = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-ext-pharmaceuticaladvice";
 
     String EXT_URL_CHANGED_MED_STATEMENT = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-ext-medicationstatement-changed";
     String EXT_URL_CHANGED_MED_REQUEST = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-ext-medicationrequest-changed";
@@ -35,6 +38,14 @@ public interface ChEmedConst {
     String PROFILE_MEDICATION_CARD_COMPOSITION = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-composition-medicationcard";
 
     String PROFILE_MEDICATION_CARD_MED_STATEMENT = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationstatement-card";
+
+    String PROFILE_MEDICATION_LIST_MED_STATEMENT = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationstatement-list";
+    String PROFILE_MEDICATION_LIST_MED_STATEMENT_CHANGED = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationstatement-changed-list";
+    String PROFILE_MEDICATION_LIST_MED_REQUEST = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationrequest-list";
+    String PROFILE_MEDICATION_LIST_MED_REQUEST_CHANGED = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationrequest-changed-list";
+    String PROFILE_MEDICATION_LIST_MED_DISPENSE = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationdispense-list";
+    String PROFILE_MEDICATION_LIST_MED_ADMINISTRATION = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationadministration-list";
+    String PROFILE_MEDICATION_LIST_OBSERVATION = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-observation-list";
 
     String PROFILE_PRACTITIONER = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-practitioner";
     String PROFILE_ORGANIZATION = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-organization";

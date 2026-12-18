@@ -88,6 +88,9 @@ public class EMedFhirHelper {
         return switch (resource.getResourceType()) {
             case Composition -> ((Composition) resource).getIdentifier();
             case MedicationStatement -> ((MedicationStatement) resource).getIdentifierFirstRep();
+            case MedicationRequest -> ((MedicationRequest) resource).getIdentifierFirstRep();
+            case MedicationDispense -> ((MedicationDispense) resource).getIdentifierFirstRep();
+            case MedicationAdministration -> ((MedicationAdministration) resource).getIdentifierFirstRep();
             case Observation -> ((Observation) resource).getIdentifierFirstRep();
             case Patient -> ((Patient) resource).getIdentifierFirstRep();
             case Organization -> ((Organization) resource).getIdentifierFirstRep();
