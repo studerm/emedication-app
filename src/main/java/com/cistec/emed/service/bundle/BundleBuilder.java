@@ -43,6 +43,10 @@ public abstract class BundleBuilder {
         return identifier.getSystem() + "|" + identifier.getValue();
     }
 
+    protected Reference toReference(DomainResource resource) {
+        return new Reference(resource.getResourceType().name() + "/" + resource.getIdPart());
+    }
+
     protected void addToBundle(Reference reference) {
         Resource referencedResource = (Resource) reference.getResource();
         if (referencedResource == null) {
@@ -115,6 +119,72 @@ public abstract class BundleBuilder {
 
             // add immunization resource itself
             addAsBundleComponent(medicationStatement);
+        }
+    }
+
+    protected void addMedicationRequestsToBundle(List<MedicationRequest> medicationRequests, Patient patient) {
+        for (MedicationRequest medicationRequest : medicationRequests) {
+            // subject - update reference
+            medicationRequest.setSubject(new Reference("Patient/" + patient.getIdElement().getIdPart()));
+
+            // requester
+            addToBundle(medicationRequest.getRequester());
+
+            // update, clear or ignore existing narratives
+            handleNarrative(medicationRequest);
+
+            // add immunization resource itself
+            addAsBundleComponent(medicationRequest);
+        }
+    }
+
+    protected void addMedicationDispensesToBundle(List<MedicationDispense> medicationDispenses, Patient patient) {
+        for (MedicationDispense medicationDispense : medicationDispenses) {
+            // subject - update reference
+            medicationDispense.setSubject(new Reference("Patient/" + patient.getIdElement().getIdPart()));
+
+            // performer
+            addToBundle(medicationDispense.getPerformerFirstRep().getActor());
+
+            // update, clear or ignore existing narratives
+            handleNarrative(medicationDispense);
+
+            // add immunization resource itself
+            addAsBundleComponent(medicationDispense);
+        }
+    }
+
+    protected void addMedicationAdministrationsToBundle(List<MedicationAdministration> medicationAdministrations, Patient patient) {
+        for (MedicationAdministration medicationAdministration : medicationAdministrations) {
+            // subject - update reference
+            medicationAdministration.setSubject(new Reference("Patient/" + patient.getIdElement().getIdPart()));
+
+            // performer
+            addToBundle(medicationAdministration.getPerformerFirstRep().getActor());
+
+            // update, clear or ignore existing narratives
+            handleNarrative(medicationAdministration);
+
+            // add immunization resource itself
+            addAsBundleComponent(medicationAdministration);
+        }
+    }
+
+    protected void addObservationsToBundle(List<Observation> observations, Patient patient) {
+        for (Observation observation : observations) {
+            // subject - update reference
+            observation.setSubject(new Reference("Patient/" + patient.getIdElement().getIdPart()));
+
+            // performer
+            if (!ResourceType.Patient.equals(((DomainResource) observation.getPerformerFirstRep().getResource()).getResourceType())) {
+                addToBundle(observation.getPerformerFirstRep());
+            }
+
+            // update, clear or ignore existing narratives
+            handleNarrative(observation);
+
+            // add immunization resource itself
+            addAsBundleComponent(observation);
         }
     }
 

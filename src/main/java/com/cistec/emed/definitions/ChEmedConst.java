@@ -1,6 +1,7 @@
 package com.cistec.emed.definitions;
 
 import org.hl7.fhir.r4.model.Coding;
+import org.hl7.fhir.r4.model.Device;
 
 public interface ChEmedConst {
     String CODING_SYSTEM_LOINC = "http://loinc.org";
@@ -39,6 +40,10 @@ public interface ChEmedConst {
 
     String PROFILE_MEDICATION_CARD_MED_STATEMENT = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationstatement-card";
 
+
+    String PROFILE_MEDICATION_LIST_BUNDLE = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-document-medicationlist";
+    String PROFILE_MEDICATION_LIST_COMPOSITION = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-composition-medicationlist";
+
     String PROFILE_MEDICATION_LIST_MED_STATEMENT = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationstatement-list";
     String PROFILE_MEDICATION_LIST_MED_STATEMENT_CHANGED = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationstatement-changed-list";
     String PROFILE_MEDICATION_LIST_MED_REQUEST = "http://fhir.ch/ig/ch-emed/StructureDefinition/ch-emed-medicationrequest-list";
@@ -54,6 +59,16 @@ public interface ChEmedConst {
     Coding CODING_MEDICATION_CARD_COMPOSITION_LOINC = new Coding(CODING_SYSTEM_LOINC, "56445-0", "Medication summary Document");
     Coding CODING_MEDICATION_CARD_COMPOSITION_SNOMED = new Coding(CODING_SYSTEM_SNOMED, "736378000", "Medication management plan (record artifact)");
 
+    Coding CODING_MEDICATION_LIST_COMPOSITION_LOINC = new Coding(CODING_SYSTEM_LOINC, "56445-0", "Medication summary Document");
+    Coding CODING_MEDICATION_LIST_COMPOSITION_SNOMED = new Coding(CODING_SYSTEM_SNOMED, "721912009", "Medication summary document (record artifact)");
+
     // various codings
     Coding CODING_CONFIDENTIALITY_NORMAL = new Coding(CODING_SYSTEM_SNOMED, "17621005", "Normal (qualifier value)");
+
+    // device name
+    Device AGGREGATOR_SYSTEM_NAME = (Device) new Device()
+            .addDeviceName(new Device.DeviceDeviceNameComponent()
+                    .setName("DEMO EMED aggregator")
+                    .setType(Device.DeviceNameType.MANUFACTURERNAME))
+            .setId("EmedAggregator");
 }

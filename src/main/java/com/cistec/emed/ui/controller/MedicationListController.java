@@ -1,10 +1,13 @@
 package com.cistec.emed.ui.controller;
 
+import com.cistec.emed.config.FhirConfig;
 import com.cistec.emed.model.EmedDocument;
 import com.cistec.emed.model.PatientDocPaths;
 import com.cistec.emed.service.EMedService;
 import com.cistec.emed.service.FileStorageService;
 import com.cistec.emed.service.aggregation.MedicationListAggregator;
+import com.cistec.emed.service.bundle.MedicationList;
+import com.cistec.emed.service.fhir.FhirSupportService;
 import io.quarkiverse.renarde.Controller;
 import io.quarkus.logging.Log;
 import io.quarkus.qute.CheckedTemplate;
@@ -14,19 +17,24 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Response;
-import org.hl7.fhir.r4.model.DomainResource;
-import org.hl7.fhir.r4.model.ResourceType;
+import org.hl7.fhir.r4.model.*;
 import org.jboss.resteasy.reactive.RestQuery;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+import static com.cistec.emed.definitions.ChEmedConst.AGGREGATOR_SYSTEM_NAME;
+
 public class MedicationListController extends Controller {
     @Inject
     EMedService eMedService;
     @Inject
     FileStorageService storageService;
+    @Inject
+    FhirSupportService fhirSupportService;
+    @Inject
+    FhirConfig fhirConfig;
     @Inject
     MedicationListAggregator medicationListAggregator;
 
@@ -42,18 +50,30 @@ public class MedicationListController extends Controller {
 
         Map<ResourceType, List<? extends DomainResource>> resourceMap = getAggregatedResources(pid);
 
+        // TODO: use aggregated resources or med-list? helpers needed to build history view/s?
+
         return Templates.medicationListView(pid);
     }
-
-    // TODO: use aggregator to build resource lists
-
-    // TODO: add method/endpoint to view/download the FHIR document
 
     @Path("/emed/medicationlist")
     @Produces(value = "application/fhir+json")
     public Response createMedicationList(@NotBlank @RestQuery String pid, @RestQuery boolean download) throws IOException {
         Log.infov("PID={0}: Downloading medication LIST (FHIR Json)", pid);
-        return Response.ok("TEST").build();
+        Map<ResourceType, List<? extends DomainResource>> resourceMap = getAggregatedResources(pid);
+        Patient patient = (Patient) ((MedicationStatement) resourceMap.get(ResourceType.MedicationStatement).getFirst()).getSubject().getResource();
+        Bundle medicationList = new MedicationList(fhirConfig)
+                .setSubject(patient)
+                .setAuthor(AGGREGATOR_SYSTEM_NAME)
+                .setResourceMap(resourceMap)
+                .build();
+        String bundleJson = fhirSupportService.getBundleJson(medicationList);
+        if (download) {
+            String contentDispositionValue = "attachment; filename=\"medication-list_" + pid + "_" + System.currentTimeMillis() + ".json\"";
+            return Response.ok(bundleJson)
+                    .header("Content-Disposition", contentDispositionValue)
+                    .build();
+        }
+        return Response.ok(bundleJson).build();
     }
 
     private Map<ResourceType, List<? extends DomainResource>> getAggregatedResources(String pid) throws IOException {
