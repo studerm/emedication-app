@@ -12,7 +12,7 @@ import static com.cistec.emed.definitions.ChEmedConst.*;
 
 public class MedicationList extends BundleBuilder {
     private Patient subject;
-    private Device author; // simplification: Device used to represent a system as author
+    private Device author; // simplification: Device representing the system
     private Map<ResourceType, List<? extends DomainResource>> resourceMap;
 
     private static final List<ResourceType> COMP_RESOURCE_ORDER = List.of(
@@ -51,7 +51,6 @@ public class MedicationList extends BundleBuilder {
         resourceSection.setCode(new CodeableConcept(DOC_SECTION_MEDICATION_STATEMENTS));
         for (ResourceType resourceType : COMP_RESOURCE_ORDER) {
             resourceMap.get(resourceType)
-                    //.forEach(res -> resourceSection.addEntry(new Reference(res)));
                     .forEach(res -> resourceSection.addEntry(toReference(res)));
         }
         composition.addSection(resourceSection);
@@ -80,7 +79,7 @@ public class MedicationList extends BundleBuilder {
         composition.setType(new CodeableConcept()
                 .addCoding(CODING_MEDICATION_LIST_COMPOSITION_LOINC)
                 .addCoding(CODING_MEDICATION_LIST_COMPOSITION_SNOMED));
-        composition.setSubject(new Reference(subject.getResourceType().name() + "/" + subject.getIdPart())); // "new Reference(subject)" results in a reference using the fullUrl!?
+        composition.setSubject(toReference(subject)); // "new Reference(subject)" results in a reference using the fullUrl!?
         composition.setDate(new Date());
         composition.addAuthor().setResource(author);
         composition.setTitle("Medikationsliste");

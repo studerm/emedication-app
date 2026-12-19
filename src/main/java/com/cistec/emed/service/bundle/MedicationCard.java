@@ -11,7 +11,7 @@ import static com.cistec.emed.definitions.ChEmedConst.*;
 
 public class MedicationCard extends BundleBuilder {
     private Patient subject;
-    private PractitionerRole author; // simplification: Device, Patient, RelatedPerson not supported
+    private Device author; // simplification: Device representing the system
     private List<MedicationStatement> medicationStatements;
 
     public MedicationCard(FhirConfig config) {
@@ -35,19 +35,16 @@ public class MedicationCard extends BundleBuilder {
 
         // TODO: add PDF representation section
 
+        // medication statement section
         Composition.SectionComponent medicationStatementSection = new Composition.SectionComponent();
         medicationStatementSection.setTitle("Medikamentenliste");
         medicationStatementSection.setCode(new CodeableConcept(DOC_SECTION_MEDICATION_STATEMENTS));
         for (MedicationStatement medicationStatement : medicationStatements) {
-            medicationStatementSection.addEntry(new Reference(medicationStatement));
+            medicationStatementSection.addEntry(toReference(medicationStatement));
         }
         composition.addSection(medicationStatementSection);
 
-        // TODO: annotation section - not sure what to add ...
-        Composition.SectionComponent annotationSection = new Composition.SectionComponent();
-        annotationSection.setTitle("Kommentar");
-        annotationSection.setCode(new CodeableConcept(DOC_SECTION_ANNOTATIONS));
-        composition.addSection(annotationSection);
+        // annotation section: not supported
 
         addAsBundleComponent(composition);
         addToBundle(subject);
@@ -66,7 +63,7 @@ public class MedicationCard extends BundleBuilder {
         composition.setType(new CodeableConcept()
                 .addCoding(CODING_MEDICATION_CARD_COMPOSITION_LOINC)
                 .addCoding(CODING_MEDICATION_CARD_COMPOSITION_SNOMED));
-        composition.setSubject(new Reference(subject.getResourceType().name() + "/" + subject.getIdPart())); // "new Reference(subject)" results in a reference using the fullUrl!?
+        composition.setSubject(toReference(subject)); // "new Reference(subject)" results in a reference using the fullUrl!?
         composition.setDate(new Date());
         composition.addAuthor().setResource(author);
         composition.setTitle("Medikationsplan");
@@ -81,8 +78,8 @@ public class MedicationCard extends BundleBuilder {
         return this;
     }
 
-    public MedicationCard setAuthor(PractitionerRole practitionerRole) {
-        this.author = practitionerRole;
+    public MedicationCard setAuthor(Device device) {
+        this.author = device;
         return this;
     }
 

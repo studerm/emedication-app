@@ -21,7 +21,7 @@
       <a href="{uri:PatientController.search}" class="w3-bar-item w3-button w3-hide-small w3-hover-white">Suche</a>
       {#if http:param('pid')}
       <a href="{uri:PatientController.overview}?pid={http:param('pid')}" class="w3-bar-item w3-button w3-hide-small w3-hover-white">Patient {http:param('pid')}</a>
-      <a href="{uri:MedicationCardController.medicationStatementList(http:param('pid'))}" class="w3-bar-item w3-button w3-hide-small w3-hover-white">Aktuelle Medikation</a>
+      <a href="{uri:MedicationCardController.medicationCardView(http:param('pid'))}" class="w3-bar-item w3-button w3-hide-small w3-hover-white">Aktuelle Medikation</a>
       <a href="{uri:MedicationListController.medicationListView(http:param('pid'))}" class="w3-bar-item w3-button w3-hide-small w3-hover-white">Historie</a>
       {/if}
     </div>

@@ -3,7 +3,6 @@ package com.cistec.emed.ui.controller;
 import com.cistec.emed.config.FhirConfig;
 import com.cistec.emed.model.EmedDocument;
 import com.cistec.emed.model.PatientDocPaths;
-import com.cistec.emed.repository.HealthcareProviderRepository;
 import com.cistec.emed.service.EMedService;
 import com.cistec.emed.service.FileStorageService;
 import com.cistec.emed.service.aggregation.MedicationCardAggregator;
@@ -24,6 +23,8 @@ import org.jboss.resteasy.reactive.RestQuery;
 import java.io.IOException;
 import java.util.List;
 
+import static com.cistec.emed.definitions.ChEmedConst.AGGREGATOR_SYSTEM_NAME;
+
 public class MedicationCardController extends Controller {
     @Inject
     EMedService eMedService;
@@ -33,22 +34,20 @@ public class MedicationCardController extends Controller {
     FhirSupportService fhirSupportService;
     @Inject
     FhirConfig fhirConfig;
-    @Inject
-    HealthcareProviderRepository healthcareProviderRepository;
 
     @Inject
     MedicationCardAggregator medicationCardAggregator;
 
     @CheckedTemplate(basePath = "medication", requireTypeSafeExpressions = false)
     public static class Templates {
-        public static native TemplateInstance medicationStatementList(String pid, List<MedicationStatement> medicationStatements);
+        public static native TemplateInstance medicationCardView(String pid, List<MedicationStatement> medicationStatements);
     }
 
-    @Path("/emed/medication-statements")
-    public TemplateInstance medicationStatementList(@NotBlank @RestQuery String pid) throws IOException {
+    @Path("/emed/medication-card-view")
+    public TemplateInstance medicationCardView(@NotBlank @RestQuery String pid) throws IOException {
         Log.infov("PID={0}: showing medication card statements", pid);
         List<MedicationStatement> medicationStatements = getMedicationStatementsFor(pid);
-        return Templates.medicationStatementList(pid, medicationStatements);
+        return Templates.medicationCardView(pid, medicationStatements);
     }
 
     @Path("/emed/medicationcard")
@@ -58,7 +57,7 @@ public class MedicationCardController extends Controller {
         List<MedicationStatement> medicationStatements = getMedicationStatementsFor(pid);
         Bundle medicationCard = new MedicationCard(fhirConfig)
                 .setSubject((Patient) medicationStatements.getFirst().getSubject().getResource())
-                .setAuthor(healthcareProviderRepository.getActivePractitioner())
+                .setAuthor(AGGREGATOR_SYSTEM_NAME)
                 .setMedicationStatements(medicationStatements)
                 .build();
         String bundleJson = fhirSupportService.getBundleJson(medicationCard);
