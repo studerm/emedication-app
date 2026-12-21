@@ -1,4 +1,4 @@
-package com.cistec.emed.definitions;
+package com.cistec.emed.model.history;
 
 public enum MutationType {
     NEW,

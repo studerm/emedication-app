@@ -1,16 +1,19 @@
-package com.cistec.emed.model;
+package com.cistec.emed.model.history;
 
-import com.cistec.emed.definitions.MutationType;
 import org.hl7.fhir.r4.model.DomainResource;
 import org.hl7.fhir.r4.model.Extension;
 import org.hl7.fhir.r4.model.ResourceType;
 
 public record Mutation(
+        HistoryRealm realm,
         MutationType type,
         Extension parentLink,
-        ResourceType resourceType,
         DomainResource resource
 ) {
+
+    public ResourceType getResourceType() {
+        return resource.getResourceType();
+    }
 
     // TODO: method to access dateTime (or member var?)
     // TODO: method to get a display name
