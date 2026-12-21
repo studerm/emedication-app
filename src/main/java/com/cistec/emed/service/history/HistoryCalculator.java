@@ -26,7 +26,7 @@ public class HistoryCalculator {
         newContextResources.forEach(res -> {
             Extension resourceLink = res.getExtensionByUrl(getExtensionUrl(res));
             List<Mutation> contextHistory = new ArrayList<>();
-            contextHistory.add(new Mutation(getRealm(res), MutationType.NEW, resourceLink, res));
+            contextHistory.add(new Mutation(getRealm(res), MutationType.NEW, resourceLink, res, null));
             historyMap.put(toMapKey(resourceLink), contextHistory);
         });
 
@@ -51,7 +51,7 @@ public class HistoryCalculator {
             Mutation previousMutation = contextHistory.getFirst();
 
             Extension resourceLink = obs.getExtensionByUrl(EXT_URL_PADV);
-            Mutation mutation = new Mutation(previousMutation.realm(), MutationType.CHANGED, resourceLink, obs);
+            Mutation mutation = new Mutation(previousMutation.realm(), MutationType.CHANGED, resourceLink, obs, getChangedResource(obs));
             contextHistory.addFirst(mutation);
             historyMap.put(toMapKey(resourceLink), contextHistory);
         });
@@ -123,6 +123,18 @@ public class HistoryCalculator {
             case MedicationDispense, MedicationAdministration -> HistoryRealm.DISPENSE;
             default -> throw new IllegalArgumentException("Cannot determine history realm fhirType=" + resource.getResourceType().name());
         };
+    }
+
+    // TODO - other option: check for code=CHANGE; throw exception if no changed resource is linked in this case
+    private DomainResource getChangedResource(Observation padv) {
+        if (padv.hasExtension(EXT_URL_CHANGED_MED_STATEMENT)) {
+            Extension changedResourceLink = padv.getExtensionByUrl(EXT_URL_CHANGED_MED_STATEMENT);
+            return (DomainResource) ((Reference) changedResourceLink.getValue()).getResource();
+        } else if (padv.hasExtension(EXT_URL_CHANGED_MED_REQUEST)) {
+            Extension changedResourceLink = padv.getExtensionByUrl(EXT_URL_CHANGED_MED_REQUEST);
+            return (DomainResource) ((Reference) changedResourceLink.getValue()).getResource();
+        }
+        return null;
     }
 
     private String toMapKey(Extension parentLink) {

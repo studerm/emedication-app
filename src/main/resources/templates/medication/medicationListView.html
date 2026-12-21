@@ -19,7 +19,7 @@
     {#for historyOfMed in medications}
     <table style="margin: 1em; text-align: center;">
         <tr>
-            <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfMed.first.resource.uiText()}</td>
+            <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfMed.medicationText()}</td>
         </tr>
         {#for mutation in historyOfMed}
         <tr style="text">
@@ -40,7 +40,7 @@
     {#for historyOfPrescription in prescriptions}
     <table style="margin: 1em; text-align: center;">
         <tr>
-            <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfPrescription.first.resource.uiText()}</td>
+            <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfPrescription.medicationText()}</td>
         </tr>
         {#for mutation in historyOfPrescription}
         <tr style="text">
@@ -61,7 +61,7 @@
     {#for historyOfDispense in dispenses}
     <table style="margin: 1em; text-align: center;">
         <tr>
-            <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfDispense.first.resource.uiText()}</td>
+            <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfDispense.medicationText()}</td>
         </tr>
         {#for mutation in historyOfDispense}
         <tr style="text">

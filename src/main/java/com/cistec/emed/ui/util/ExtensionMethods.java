@@ -1,5 +1,6 @@
 package com.cistec.emed.ui.util;
 
+import com.cistec.emed.model.history.Mutation;
 import io.quarkus.qute.TemplateExtension;
 import org.hl7.fhir.r4.model.*;
 
@@ -8,6 +9,9 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
+import java.util.List;
+
+import static com.cistec.emed.service.fhir.EMedFhirHelper.getFirstIdentifier;
 
 @TemplateExtension
 public class ExtensionMethods {
@@ -24,8 +28,8 @@ public class ExtensionMethods {
 
     // -- CH:EMED specific methods ---
 
-    public static String medicationText(MedicationStatement statement) {
-        Medication medication = (Medication) ((Reference) statement.getMedication()).getResource();
+    public static String medicationText(Type medicationRef) {
+        Medication medication = (Medication) ((Reference) medicationRef).getResource();
         return medication != null ? uiText(medication) : "?";
     }
 
@@ -43,12 +47,26 @@ public class ExtensionMethods {
         return "?";
     }
 
-    // TODO: change to use Mutation as param
-    public static String uiText(DomainResource resource) {
+    public static String medicationText(List<Mutation> mutationList) {
+        for (Mutation mutation : mutationList) {
+            if (mutation.isPadvWithChange()) {
+                return medicationText(mutation.changedResource());
+            }
+            if (mutation.getResourceType() != ResourceType.Observation) {
+                return medicationText(mutation.resource());
+            }
+        }
+        throw new IllegalStateException("Failed to find medication info in mutation list, first resource with identifier="
+                + getFirstIdentifier(mutationList.getFirst().resource()).getValue());
+    }
+
+    public static String medicationText(DomainResource resource) {
         return switch (resource.getResourceType()) {
-            case MedicationStatement -> medicationText((MedicationStatement) resource);
-            // TODO: add missing resource types
-            default -> "TO BE IMPLEMENTED: " + resource.getResourceType().name();
+            case MedicationStatement -> medicationText(((MedicationStatement) resource).getMedication());
+            case MedicationRequest -> medicationText(((MedicationRequest) resource).getMedication());
+            case MedicationDispense -> medicationText(((MedicationDispense) resource).getMedication());
+            case MedicationAdministration -> medicationText(((MedicationAdministration) resource).getMedication());
+            default -> "No medication info found in resource with type=" + resource.getResourceType().name();
         };
     }
 

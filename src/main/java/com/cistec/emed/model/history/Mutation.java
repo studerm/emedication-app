@@ -1,5 +1,6 @@
 package com.cistec.emed.model.history;
 
+import com.cistec.emed.model.fhir.PADVCode;
 import org.apache.commons.lang3.time.DateUtils;
 import org.hl7.fhir.r4.model.*;
 
@@ -11,7 +12,8 @@ public record Mutation(
         HistoryRealm realm,
         MutationType type,
         Extension parentLink,
-        DomainResource resource
+        DomainResource resource,
+        DomainResource changedResource
 ) {
 
     public ResourceType getResourceType() {
@@ -29,5 +31,20 @@ public record Mutation(
         };
     }
 
-    // TODO: method to get document/resource identifier from parentLink (externalDocumentId + id)
+    // Medication depending on resource / PADV type
+    public boolean isPadvWithChange() {
+        if (resource.getResourceType() != ResourceType.Observation) {
+            return false;
+        }
+        PADVCode code = PADVCode.valueOf(((Observation) resource).getCode().getCodingFirstRep().getCode());
+        return code == PADVCode.CHANGE;
+    }
+
+    public Identifier getDocumentIdentifier() {
+        return ((Identifier) parentLink.getExtensionByUrl("externalDocumentId").getValue());
+    }
+
+    public Identifier getResourceIdentifier() {
+        return ((Identifier) parentLink.getExtensionByUrl("id").getValue());
+    }
 }
