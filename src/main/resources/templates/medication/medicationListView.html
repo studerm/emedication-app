@@ -12,10 +12,69 @@
 {/moreStyles}
 
 <h1>Historie - Patient {pid}</h1>
-<h3>Medication Statements etc...</h3>
+
+{#if medications}
+<h3>Medikamente</h3>
 <div>
-    ...
+    {#for historyOfMed in medications}
+    <table style="margin: 1em; text-align: center;">
+        <tr>
+            <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfMed.medicationText()}</td>
+        </tr>
+        {#for mutation in historyOfMed}
+        <tr style="text">
+            <td>{mutation.type()}</td>
+            <td>{mutation.dateTime.uiText()}</td>
+            <td>{mutation.resourceType.name()}</td>
+            <td>(später)</td>
+        </tr>
+        {/for}
+    </table>
+    {/for}
 </div>
+{/if}
+
+{#if prescriptions}
+<h3>Rezepte</h3>
+<div>
+    {#for historyOfPrescription in prescriptions}
+    <table style="margin: 1em; text-align: center;">
+        <tr>
+            <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfPrescription.medicationText()}</td>
+        </tr>
+        {#for mutation in historyOfPrescription}
+        <tr style="text">
+            <td>{mutation.type()}</td>
+            <td>{mutation.dateTime.uiText()}</td>
+            <td>{mutation.resourceType.name()}</td>
+            <td>(später)</td>
+        </tr>
+        {/for}
+    </table>
+    {/for}
+</div>
+{/if}
+
+{#if dispenses}
+<h3>Abgaben / Verabreichungen</h3>
+<div>
+    {#for historyOfDispense in dispenses}
+    <table style="margin: 1em; text-align: center;">
+        <tr>
+            <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfDispense.medicationText()}</td>
+        </tr>
+        {#for mutation in historyOfDispense}
+        <tr style="text">
+            <td>{mutation.type()}</td>
+            <td>{mutation.dateTime.uiText()}</td>
+            <td>{mutation.resourceType.name()}</td>
+            <td>(später)</td>
+        </tr>
+        {/for}
+    </table>
+    {/for}
+</div>
+{/if}
 
 <h3>Dokumente</h3>
 <div>

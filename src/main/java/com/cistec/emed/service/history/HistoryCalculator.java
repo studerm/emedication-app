@@ -1,0 +1,165 @@
+package com.cistec.emed.service.history;
+
+import com.cistec.emed.model.fhir.PADVCode;
+import com.cistec.emed.model.history.HistoryRealm;
+import com.cistec.emed.model.history.MutationType;
+import com.cistec.emed.model.history.Mutation;
+import io.quarkus.logging.Log;
+import jakarta.enterprise.context.ApplicationScoped;
+import org.hl7.fhir.r4.model.*;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static com.cistec.emed.definitions.ChEmedConst.*;
+import static com.cistec.emed.definitions.ChEmedConst.EXT_URL_DIS;
+
+@ApplicationScoped
+public class HistoryCalculator {
+
+    // Calculate the history based on the resourceMap returned by MedicationListAggregator
+    public Map<HistoryRealm, List<List<Mutation>>> buildHistoryMap(Map<ResourceType, List<? extends DomainResource>> resourceMap) {
+        List<? extends DomainResource> newContextResources = getNewContextResources(resourceMap);
+        List<Observation> pharmaceuticalAdvices = getPharmaceuticalAdvicesSorted(resourceMap.get(ResourceType.Observation));
+
+        // initialize history map with "new" statements/requests/dispenses (new "context")
+        Map<String, List<Mutation>> historyMap = new HashMap<>(); // key = parentDocument link (URL depending on doc type)
+        newContextResources.forEach(res -> {
+            Extension resourceLink = res.getExtensionByUrl(getExtensionUrl(res));
+            List<Mutation> contextHistory = new ArrayList<>();
+            contextHistory.add(new Mutation(getRealm(res), MutationType.NEW, resourceLink, res, null));
+            historyMap.put(toMapKey(resourceLink), contextHistory);
+        });
+
+        // update history map according to PADV resource
+        pharmaceuticalAdvices.forEach(obs -> {
+            Extension previousResourceLink = getPreviousResourceLink(obs);
+            if (previousResourceLink == null) {
+                Log.infov("Skipping PADV observation without link to previous resource, identifier={0}", obs.getIdentifierFirstRep().getValue());
+                return;
+            }
+
+            // retrieve context history referenced by PADV
+            List<Mutation> contextHistory = historyMap.remove(toMapKey(previousResourceLink));
+            if (contextHistory == null) {
+                Identifier docId = (Identifier) previousResourceLink.getExtensionByUrl("externalDocumentId").getValue();
+                Identifier resId = (Identifier) previousResourceLink.getExtensionByUrl("id").getValue();
+                throw new IllegalStateException("Mutation history not found, previous document=" + docId.getValue() + " / resource=" + resId.getValue());
+            }
+
+            // compute mutation, add to context history and re-add list to map with key (= PADV reference)
+            DomainResource changedResource = getChangedResource(obs);
+            Mutation previousMutation = contextHistory.getFirst();
+            MutationType mutationType = switch (PADVCode.valueOf(obs.getCode().getCodingFirstRep().getCode())) {
+                case CANCEL -> MutationType.CANCELLED;
+                case COMMENT -> MutationType.COMMENTED;
+                case REFUSE -> MutationType.REFUSED;
+                default -> MutationType.CHANGED;
+            };
+
+            Extension resourceLink = obs.getExtensionByUrl(EXT_URL_PADV);
+            Mutation mutation = new Mutation(previousMutation.realm(), mutationType, resourceLink, obs, changedResource);
+            contextHistory.addFirst(mutation);
+            historyMap.put(toMapKey(resourceLink), contextHistory);
+        });
+
+        return groupByRealm(historyMap);
+    }
+
+    // TODO: verify if useful / correct
+    /* private boolean isPaused(DomainResource changedResource, Mutation previousMutation) {
+        if (changedResource.getResourceType() == ResourceType.MedicationStatement) {
+            MedicationStatement changedStat = (MedicationStatement) changedResource;
+            // ...
+        } else if (changedResource.getResourceType() == ResourceType.MedicationRequest) {
+            MedicationRequest changedReq = (MedicationRequest) changedResource;
+            // ...
+        }
+        // changedRes.status vs oldRes.status
+    } */
+
+    private Map<HistoryRealm, List<List<Mutation>>> groupByRealm(Map<String, List<Mutation>> historyMap) {
+        Map<HistoryRealm, List<List<Mutation>>> groupedHistoryLists = new HashMap<>();
+        groupedHistoryLists.put(HistoryRealm.MEDICATION, new ArrayList<>());
+        groupedHistoryLists.put(HistoryRealm.PRESCRIPTION, new ArrayList<>());
+        groupedHistoryLists.put(HistoryRealm.DISPENSE, new ArrayList<>());
+
+        historyMap.values().forEach(l ->
+            groupedHistoryLists.get(l.getFirst().realm()).add(l)
+        );
+        return groupedHistoryLists;
+    }
+
+    private List<? extends DomainResource> getNewContextResources(Map<ResourceType, List<? extends DomainResource>> resourceMap) {
+        List<DomainResource> resourceList = new ArrayList<>();
+        resourceList.addAll(resourceMap.get(ResourceType.MedicationStatement));
+        resourceList.addAll(resourceMap.get(ResourceType.MedicationRequest));
+        resourceList.addAll(resourceMap.get(ResourceType.MedicationDispense));
+        resourceList.addAll(resourceMap.get(ResourceType.MedicationAdministration));
+
+        // remove resources with profiles marking them as changed (PADV related)
+        List<String> profilesToFilter = List.of(PROFILE_MEDICATION_LIST_MED_STATEMENT_CHANGED, PROFILE_MEDICATION_LIST_MED_REQUEST_CHANGED);
+        return resourceList.stream()
+                .filter(r -> {
+                    List<String> resourceProfiles = r.getMeta().getProfile().stream().map(CanonicalType::getValue).toList();
+                    return Collections.disjoint(profilesToFilter, resourceProfiles);
+                })
+                .toList();
+    }
+
+    private List<Observation> getPharmaceuticalAdvicesSorted(List<? extends DomainResource> resources) {
+        return resources.stream()
+                .filter(Observation.class::isInstance)
+                .map(Observation.class::cast)
+                .sorted(Comparator.comparing(Observation::getIssued))
+                .collect(Collectors.toList());
+    }
+
+    private String getExtensionUrl(DomainResource resource) {
+        return switch (resource.getResourceType()) {
+            case MedicationStatement -> EXT_URL_MTP;
+            case MedicationRequest -> EXT_URL_PRE;
+            case MedicationDispense, MedicationAdministration -> EXT_URL_DIS;
+            default -> throw new IllegalArgumentException("Cannot determine extension URL for resourceType=" + resource.getResourceType().name());
+        };
+    }
+
+    private Extension getPreviousResourceLink(Observation observation) {
+        if (observation.hasExtension(EXT_URL_MTP)) {
+            return observation.getExtensionByUrl(EXT_URL_MTP);
+        } else if (observation.hasExtension(EXT_URL_PRE)) {
+            return observation.getExtensionByUrl(EXT_URL_PRE);
+        } else if (observation.hasExtension(EXT_URL_DIS)) {
+            return observation.getExtensionByUrl(EXT_URL_DIS);
+        }
+        return null;
+    }
+
+    private HistoryRealm getRealm(DomainResource resource) {
+        return switch (resource.getResourceType()) {
+            case MedicationStatement -> HistoryRealm.MEDICATION;
+            case MedicationRequest -> HistoryRealm.PRESCRIPTION;
+            case MedicationDispense, MedicationAdministration -> HistoryRealm.DISPENSE;
+            default -> throw new IllegalArgumentException("Cannot determine history realm fhirType=" + resource.getResourceType().name());
+        };
+    }
+
+    // TODO - other option: check for code=CHANGE; throw exception if no changed resource is linked in this case
+    private DomainResource getChangedResource(Observation padv) {
+        if (padv.hasExtension(EXT_URL_CHANGED_MED_STATEMENT)) {
+            Extension changedResourceLink = padv.getExtensionByUrl(EXT_URL_CHANGED_MED_STATEMENT);
+            return (DomainResource) ((Reference) changedResourceLink.getValue()).getResource();
+        } else if (padv.hasExtension(EXT_URL_CHANGED_MED_REQUEST)) {
+            Extension changedResourceLink = padv.getExtensionByUrl(EXT_URL_CHANGED_MED_REQUEST);
+            return (DomainResource) ((Reference) changedResourceLink.getValue()).getResource();
+        }
+        return null;
+    }
+
+    private String toMapKey(Extension parentLink) {
+        return parentLink.getUrl() + ">>" +
+                ((Identifier) parentLink.getExtensionByUrl("externalDocumentId").getValue()).getValue() + ">>" +
+                ((Identifier) parentLink.getExtensionByUrl("id").getValue()).getValue();
+    }
+
+}

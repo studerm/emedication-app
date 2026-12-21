@@ -2,12 +2,15 @@ package com.cistec.emed.ui.controller;
 
 import com.cistec.emed.config.FhirConfig;
 import com.cistec.emed.model.EmedDocument;
+import com.cistec.emed.model.history.HistoryRealm;
+import com.cistec.emed.model.history.Mutation;
 import com.cistec.emed.model.PatientDocPaths;
 import com.cistec.emed.service.EMedService;
 import com.cistec.emed.service.FileStorageService;
 import com.cistec.emed.service.aggregation.MedicationListAggregator;
 import com.cistec.emed.service.bundle.MedicationList;
 import com.cistec.emed.service.fhir.FhirSupportService;
+import com.cistec.emed.service.history.HistoryCalculator;
 import io.quarkiverse.renarde.Controller;
 import io.quarkus.logging.Log;
 import io.quarkus.qute.CheckedTemplate;
@@ -21,10 +24,9 @@ import org.hl7.fhir.r4.model.*;
 import org.jboss.resteasy.reactive.RestQuery;
 
 import java.io.IOException;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
-import static com.cistec.emed.definitions.ChEmedConst.AGGREGATOR_SYSTEM_NAME;
+import static com.cistec.emed.definitions.ChEmedConst.*;
 
 public class MedicationListController extends Controller {
     @Inject
@@ -37,22 +39,25 @@ public class MedicationListController extends Controller {
     FhirConfig fhirConfig;
     @Inject
     MedicationListAggregator medicationListAggregator;
+    @Inject
+    HistoryCalculator historyCalculator;
 
     @CheckedTemplate(basePath = "medication", requireTypeSafeExpressions = false)
     public static class Templates {
-        public static native TemplateInstance medicationListView(String pid);
+        public static native TemplateInstance medicationListView(String pid,
+                                                                 List<List<Mutation>> medications,
+                                                                 List<List<Mutation>> prescriptions,
+                                                                 List<List<Mutation>> dispenses);
     }
 
     @Path("/emed/medication-list-view")
     public TemplateInstance medicationListView(@NotBlank @RestQuery String pid) throws IOException {
         Log.infov("PID={0}: showing medication list entries", pid);
-        // List<MedicationStatement> medicationStatements = getMedicationStatementsFor(pid);
-
-        Map<ResourceType, List<? extends DomainResource>> resourceMap = getAggregatedResources(pid);
 
         // TODO: use aggregated resources or med-list? helpers needed to build history view/s?
-
-        return Templates.medicationListView(pid);
+        Map<ResourceType, List<? extends DomainResource>> resourceMap = getAggregatedResources(pid);
+        Map<HistoryRealm, List<List<Mutation>>> historyMap = historyCalculator.buildHistoryMap(resourceMap);
+        return Templates.medicationListView(pid, historyMap.get(HistoryRealm.MEDICATION), historyMap.get(HistoryRealm.PRESCRIPTION), historyMap.get(HistoryRealm.DISPENSE));
     }
 
     @Path("/emed/medicationlist")
