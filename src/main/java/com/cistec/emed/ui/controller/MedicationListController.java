@@ -2,6 +2,7 @@ package com.cistec.emed.ui.controller;
 
 import com.cistec.emed.config.FhirConfig;
 import com.cistec.emed.model.EmedDocument;
+import com.cistec.emed.model.history.HistoryRealm;
 import com.cistec.emed.model.history.Mutation;
 import com.cistec.emed.model.PatientDocPaths;
 import com.cistec.emed.service.EMedService;
@@ -43,7 +44,10 @@ public class MedicationListController extends Controller {
 
     @CheckedTemplate(basePath = "medication", requireTypeSafeExpressions = false)
     public static class Templates {
-        public static native TemplateInstance medicationListView(String pid);
+        public static native TemplateInstance medicationListView(String pid,
+                                                                 List<List<Mutation>> medications,
+                                                                 List<List<Mutation>> prescriptions,
+                                                                 List<List<Mutation>> dispenses);
     }
 
     @Path("/emed/medication-list-view")
@@ -52,8 +56,8 @@ public class MedicationListController extends Controller {
 
         // TODO: use aggregated resources or med-list? helpers needed to build history view/s?
         Map<ResourceType, List<? extends DomainResource>> resourceMap = getAggregatedResources(pid);
-        Map<String, List<Mutation>> historyMap = historyCalculator.buildHistoryMap(resourceMap);
-        return Templates.medicationListView(pid);
+        Map<HistoryRealm, List<List<Mutation>>> historyMap = historyCalculator.buildHistoryMap(resourceMap);
+        return Templates.medicationListView(pid, historyMap.get(HistoryRealm.MEDICATION), historyMap.get(HistoryRealm.PRESCRIPTION), historyMap.get(HistoryRealm.DISPENSE));
     }
 
     @Path("/emed/medicationlist")

@@ -43,6 +43,15 @@ public class ExtensionMethods {
         return "?";
     }
 
+    // TODO: change to use Mutation as param
+    public static String uiText(DomainResource resource) {
+        return switch (resource.getResourceType()) {
+            case MedicationStatement -> medicationText((MedicationStatement) resource);
+            // TODO: add missing resource types
+            default -> "TO BE IMPLEMENTED: " + resource.getResourceType().name();
+        };
+    }
+
     public static String informationSourceText(MedicationStatement statement) {
         Resource isRes = (Resource) statement.getInformationSource().getResource();
         return switch (isRes.getResourceType()) {

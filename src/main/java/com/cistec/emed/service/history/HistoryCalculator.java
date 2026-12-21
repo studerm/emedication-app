@@ -16,14 +16,12 @@ import static com.cistec.emed.definitions.ChEmedConst.EXT_URL_DIS;
 @ApplicationScoped
 public class HistoryCalculator {
 
-    // TODO: return more specific structure (e.g. Doc-Type > List<List<Mutation>>)
-
     // Calculate the history based on the resourceMap returned by MedicationListAggregator
-    public Map<String, List<Mutation>> buildHistoryMap(Map<ResourceType, List<? extends DomainResource>> resourceMap) {
+    public Map<HistoryRealm, List<List<Mutation>>> buildHistoryMap(Map<ResourceType, List<? extends DomainResource>> resourceMap) {
         List<? extends DomainResource> newContextResources = getNewContextResources(resourceMap);
         List<Observation> pharmaceuticalAdvices = getPharmaceuticalAdvicesSorted(resourceMap.get(ResourceType.Observation));
 
-        // 1. initialize history map with "new" statements/requests/dispenses (new "context")
+        // initialize history map with "new" statements/requests/dispenses (new "context")
         Map<String, List<Mutation>> historyMap = new HashMap<>(); // key = parentDocument link (URL depending on doc type)
         newContextResources.forEach(res -> {
             Extension resourceLink = res.getExtensionByUrl(getExtensionUrl(res));
@@ -32,13 +30,15 @@ public class HistoryCalculator {
             historyMap.put(toMapKey(resourceLink), contextHistory);
         });
 
-        // 2. update history map according to PADV resource
+        // update history map according to PADV resource
         pharmaceuticalAdvices.forEach(obs -> {
-            if (!obs.hasExtension(EXT_URL_MTP)) {
-                Log.infov("Skipping PADV observation without MTP link, identifier={0}", obs.getIdentifierFirstRep().getValue());
+            Extension previousResourceLink = getPreviousResourceLink(obs);
+            if (previousResourceLink == null) {
+                Log.infov("Skipping PADV observation without link to previous resource, identifier={0}", obs.getIdentifierFirstRep().getValue());
                 return;
             }
-            Extension previousResourceLink = obs.getExtensionByUrl(EXT_URL_MTP);
+
+            // retrieve context history referenced by PADV
             List<Mutation> contextHistory = historyMap.remove(toMapKey(previousResourceLink));
             if (contextHistory == null) {
                 Identifier docId = (Identifier) previousResourceLink.getExtensionByUrl("externalDocumentId").getValue();
@@ -46,7 +46,7 @@ public class HistoryCalculator {
                 throw new IllegalStateException("Mutation history not found, previous document=" + docId.getValue() + " / resource=" + resId.getValue());
             }
 
-            // compute mutation, add to list and re-add list to map with updated key
+            // compute mutation, add to context history and re-add list to map with key (= PADV reference)
             // TODO: implement logic to determine mutation type
             Mutation previousMutation = contextHistory.getFirst();
 
@@ -56,8 +56,21 @@ public class HistoryCalculator {
             historyMap.put(toMapKey(resourceLink), contextHistory);
         });
 
-        return historyMap;
+        return groupByRealm(historyMap);
     }
+
+    private Map<HistoryRealm, List<List<Mutation>>> groupByRealm(Map<String, List<Mutation>> historyMap) {
+        Map<HistoryRealm, List<List<Mutation>>> groupedHistoryLists = new HashMap<>();
+        groupedHistoryLists.put(HistoryRealm.MEDICATION, new ArrayList<>());
+        groupedHistoryLists.put(HistoryRealm.PRESCRIPTION, new ArrayList<>());
+        groupedHistoryLists.put(HistoryRealm.DISPENSE, new ArrayList<>());
+
+        historyMap.values().forEach(l ->
+            groupedHistoryLists.get(l.getFirst().realm()).add(l)
+        );
+        return groupedHistoryLists;
+    }
+
     private List<? extends DomainResource> getNewContextResources(Map<ResourceType, List<? extends DomainResource>> resourceMap) {
         List<DomainResource> resourceList = new ArrayList<>();
         resourceList.addAll(resourceMap.get(ResourceType.MedicationStatement));
@@ -76,12 +89,11 @@ public class HistoryCalculator {
     }
 
     private List<Observation> getPharmaceuticalAdvicesSorted(List<? extends DomainResource> resources) {
-        List<Observation> observations = (List<Observation>) resources.stream()
+        return resources.stream()
                 .filter(Observation.class::isInstance)
                 .map(Observation.class::cast)
+                .sorted(Comparator.comparing(Observation::getIssued))
                 .collect(Collectors.toList());
-        observations.sort(Comparator.comparing(Observation::getIssued));
-        return observations;
     }
 
     private String getExtensionUrl(DomainResource resource) {
@@ -91,6 +103,17 @@ public class HistoryCalculator {
             case MedicationDispense, MedicationAdministration -> EXT_URL_DIS;
             default -> throw new IllegalArgumentException("Cannot determine extension URL for resourceType=" + resource.getResourceType().name());
         };
+    }
+
+    private Extension getPreviousResourceLink(Observation observation) {
+        if (observation.hasExtension(EXT_URL_MTP)) {
+            return observation.getExtensionByUrl(EXT_URL_MTP);
+        } else if (observation.hasExtension(EXT_URL_PRE)) {
+            return observation.getExtensionByUrl(EXT_URL_PRE);
+        } else if (observation.hasExtension(EXT_URL_DIS)) {
+            return observation.getExtensionByUrl(EXT_URL_DIS);
+        }
+        return null;
     }
 
     private HistoryRealm getRealm(DomainResource resource) {
