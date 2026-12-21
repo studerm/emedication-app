@@ -1,5 +1,6 @@
 package com.cistec.emed.service.history;
 
+import com.cistec.emed.model.fhir.PADVCode;
 import com.cistec.emed.model.history.HistoryRealm;
 import com.cistec.emed.model.history.MutationType;
 import com.cistec.emed.model.history.Mutation;
@@ -47,17 +48,35 @@ public class HistoryCalculator {
             }
 
             // compute mutation, add to context history and re-add list to map with key (= PADV reference)
-            // TODO: implement logic to determine mutation type
+            DomainResource changedResource = getChangedResource(obs);
             Mutation previousMutation = contextHistory.getFirst();
+            MutationType mutationType = switch (PADVCode.valueOf(obs.getCode().getCodingFirstRep().getCode())) {
+                case CANCEL -> MutationType.CANCELLED;
+                case COMMENT -> MutationType.COMMENTED;
+                case REFUSE -> MutationType.REFUSED;
+                default -> MutationType.CHANGED;
+            };
 
             Extension resourceLink = obs.getExtensionByUrl(EXT_URL_PADV);
-            Mutation mutation = new Mutation(previousMutation.realm(), MutationType.CHANGED, resourceLink, obs, getChangedResource(obs));
+            Mutation mutation = new Mutation(previousMutation.realm(), mutationType, resourceLink, obs, changedResource);
             contextHistory.addFirst(mutation);
             historyMap.put(toMapKey(resourceLink), contextHistory);
         });
 
         return groupByRealm(historyMap);
     }
+
+    // TODO: verify if useful / correct
+    /* private boolean isPaused(DomainResource changedResource, Mutation previousMutation) {
+        if (changedResource.getResourceType() == ResourceType.MedicationStatement) {
+            MedicationStatement changedStat = (MedicationStatement) changedResource;
+            // ...
+        } else if (changedResource.getResourceType() == ResourceType.MedicationRequest) {
+            MedicationRequest changedReq = (MedicationRequest) changedResource;
+            // ...
+        }
+        // changedRes.status vs oldRes.status
+    } */
 
     private Map<HistoryRealm, List<List<Mutation>>> groupByRealm(Map<String, List<Mutation>> historyMap) {
         Map<HistoryRealm, List<List<Mutation>>> groupedHistoryLists = new HashMap<>();
