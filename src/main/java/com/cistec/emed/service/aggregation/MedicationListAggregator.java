@@ -53,7 +53,7 @@ public class MedicationListAggregator {
     private void addMedicationStatement(List<MedicationStatement> results, EmedDocument source) {
         getResources(List.of(source.composition()), DOC_SECTION_MTP, MedicationStatement.class)
                 .forEach(stat -> {
-                    updateForListDoc(stat, PROFILE_MEDICATION_LIST_MED_STATEMENT, EXT_URL_MTP, source.identifier(), stat.getIdentifierFirstRep());
+                    updateForListDoc(stat, PROFILE_MEDICATION_LIST_MED_STATEMENT, EXT_URL_MTP, stat.getIdentifierFirstRep(), source.identifier());
                     results.add(stat);
                 });
     }
@@ -61,7 +61,7 @@ public class MedicationListAggregator {
     private void addMedicationRequests(List<MedicationRequest> results, EmedDocument source) {
         getResources(List.of(source.composition()), DOC_SECTION_PRE, MedicationRequest.class)
                 .forEach(req -> {
-                    updateForListDoc(req, PROFILE_MEDICATION_LIST_MED_REQUEST, EXT_URL_PRE, source.identifier(), req.getIdentifierFirstRep());
+                    updateForListDoc(req, PROFILE_MEDICATION_LIST_MED_REQUEST, EXT_URL_PRE, req.getIdentifierFirstRep(), source.identifier());
                     results.add(req);
                 });
     }
@@ -69,7 +69,7 @@ public class MedicationListAggregator {
     private void addMedicationDispenses(List<MedicationDispense> results, EmedDocument source) {
         getResources(List.of(source.composition()), DOC_SECTION_DIS, MedicationDispense.class)
                 .forEach(dis -> {
-                    updateForListDoc(dis, PROFILE_MEDICATION_LIST_MED_DISPENSE, EXT_URL_DIS, source.identifier(), dis.getIdentifierFirstRep());
+                    updateForListDoc(dis, PROFILE_MEDICATION_LIST_MED_DISPENSE, EXT_URL_DIS, dis.getIdentifierFirstRep(), source.identifier());
                     results.add(dis);
                 });
     }
@@ -77,7 +77,7 @@ public class MedicationListAggregator {
     private void addMedicationAdministrations(List<MedicationAdministration> results, EmedDocument source) {
         getResources(List.of(source.composition()), DOC_SECTION_DIS, MedicationAdministration.class)
                 .forEach(adm -> {
-                    updateForListDoc(adm, PROFILE_MEDICATION_LIST_MED_ADMINISTRATION, EXT_URL_DIS, source.identifier(), adm.getIdentifierFirstRep());
+                    updateForListDoc(adm, PROFILE_MEDICATION_LIST_MED_ADMINISTRATION, EXT_URL_DIS, adm.getIdentifierFirstRep(), source.identifier());
                     results.add(adm);
                 });
     }
@@ -88,14 +88,14 @@ public class MedicationListAggregator {
                                                     List<MedicationRequest> requests, EmedDocument source) {
         getResources(List.of(source.composition()), DOC_SECTION_PADV, Observation.class)
                 .forEach(obs -> {
-                    updateForListDoc(obs, PROFILE_MEDICATION_LIST_OBSERVATION, EXT_URL_PADV, source.identifier(), obs.getIdentifierFirstRep());
+                    updateForListDoc(obs, PROFILE_MEDICATION_LIST_OBSERVATION, EXT_URL_PADV, obs.getIdentifierFirstRep(), source.identifier());
                     observations.add(obs);
 
                     // add referenced (changed) medication statement
                     Extension changedMedStatExt = obs.getExtensionByUrl(EXT_URL_CHANGED_MED_STATEMENT);
                     if (changedMedStatExt != null) {
                         MedicationStatement changedMedicationStatement = (MedicationStatement) changedMedStatExt.castToReference(changedMedStatExt.getValue()).getResource();
-                        updateForListDoc(changedMedicationStatement, PROFILE_MEDICATION_LIST_MED_STATEMENT_CHANGED, EXT_URL_PADV, source.identifier(), changedMedicationStatement.getIdentifierFirstRep());
+                        updateForListDoc(changedMedicationStatement, PROFILE_MEDICATION_LIST_MED_STATEMENT_CHANGED, EXT_URL_PADV, changedMedicationStatement.getIdentifierFirstRep(), source.identifier());
                         statements.add(changedMedicationStatement);
                     }
 
@@ -103,7 +103,7 @@ public class MedicationListAggregator {
                     Extension changedMedReqExt = obs.getExtensionByUrl(EXT_URL_CHANGED_MED_REQUEST);
                     if (changedMedReqExt != null) {
                         MedicationRequest changedMedicationRequest = (MedicationRequest) changedMedReqExt.castToReference(changedMedReqExt.getValue()).getResource();
-                        updateForListDoc(changedMedicationRequest, PROFILE_MEDICATION_LIST_MED_REQUEST_CHANGED, EXT_URL_PADV, source.identifier(), changedMedicationRequest.getIdentifierFirstRep());
+                        updateForListDoc(changedMedicationRequest, PROFILE_MEDICATION_LIST_MED_REQUEST_CHANGED, EXT_URL_PADV, changedMedicationRequest.getIdentifierFirstRep(), source.identifier());
                         requests.add(changedMedicationRequest);
                     }
                 });
