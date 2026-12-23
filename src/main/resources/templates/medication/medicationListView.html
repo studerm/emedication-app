@@ -8,6 +8,11 @@
     .smallerText {
       font-size: smaller;
     }
+    td.contextTitle {
+      text-align: left;
+      font-weight: bold;
+      background-color: lightgrey;
+    }
 </style>
 {/moreStyles}
 
@@ -19,7 +24,7 @@
     {#for historyOfMed in medications}
     <table style="margin: 1em; text-align: center;">
         <tr>
-            <td colspan="5" style="text-align: left; font-weight: bold;">{historyOfMed.medicationText()}</td>
+            <td colspan="5" class="contextTitle">{historyOfMed.medicationText()}</td>
         </tr>
         {#for mutation in historyOfMed}
             {#medicationMutation mutation=mutation index=mutation_count /}
@@ -35,7 +40,7 @@
     {#for historyOfPrescription in prescriptions}
     <table style="margin: 1em; text-align: center;">
         <tr>
-            <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfPrescription.medicationText()}</td>
+            <td colspan="5" class="contextTitle">{historyOfPrescription.medicationText()}</td>
         </tr>
         {#for mutation in historyOfPrescription}
             {#prescriptionMutation mutation=mutation index=mutation_count /}
@@ -51,7 +56,7 @@
     {#for historyOfDispense in dispenses}
     <table style="margin: 1em; text-align: center;">
         <tr>
-            <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfDispense.medicationText()}</td>
+            <td colspan="5" class="contextTitle">{historyOfDispense.medicationText()}</td>
         </tr>
         {#for mutation in historyOfDispense}
             {#dispenseMutation mutation=mutation index=mutation_count /}
