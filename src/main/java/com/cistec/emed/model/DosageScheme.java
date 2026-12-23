@@ -63,29 +63,45 @@ public class DosageScheme {
 
     public void setMorning(BigDecimal value) {
         if (morning != null) {
-            throw new IllegalStateException("Cannot process multiple dosages for MORN");
+            throw new IllegalStateException("Cannot process multiple dosages for MORNING");
         }
         morning = value;
     }
 
+    public BigDecimal getMorningOrZero() {
+        return morning != null ? morning : BigDecimal.ZERO;
+    }
+
     public void setNoon(BigDecimal value) {
         if (noon != null) {
-            throw new IllegalStateException("Cannot process multiple dosages for MORN");
+            throw new IllegalStateException("Cannot process multiple dosages for NOON");
         }
         noon = value;
     }
 
+    public BigDecimal getNoonOrZero() {
+        return noon != null ? noon : BigDecimal.ZERO;
+    }
+
     public void setEvening(BigDecimal value) {
         if (evening != null) {
-            throw new IllegalStateException("Cannot process multiple dosages for MORN");
+            throw new IllegalStateException("Cannot process multiple dosages for EVENING");
         }
         evening = value;
     }
 
+    public BigDecimal getEveningOrZero() {
+        return evening != null ? evening : BigDecimal.ZERO;
+    }
+
     public void setNight(BigDecimal value) {
         if (night != null) {
-            throw new IllegalStateException("Cannot process multiple dosages for MORN");
+            throw new IllegalStateException("Cannot process multiple dosages for NIGHT");
         }
         night = value;
+    }
+
+    public BigDecimal getNightOrZero() {
+        return night != null ? night : BigDecimal.ZERO;
     }
 }

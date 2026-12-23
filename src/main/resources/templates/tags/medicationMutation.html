@@ -1,0 +1,33 @@
+<tr style="font-style: italic; text-align: left;">
+    <td>{index}</td>
+    <td>{mutation.type()}</td>
+    <td>{mutation.dateTime.uiText()}</td>
+    <td colspan="2">{mutation.authorInfo.authorInfoText()}</td>
+</tr>
+{#let medicationStatement?=mutation.realmResource}
+{#if medicationStatement}
+{#let dosage=fhir:dosageScheme(medicationStatement.dosage)}
+<tr style="text-align: left;">
+    <td></td>
+    <td>{medicationStatement.status.toCode()}</td>
+    <td colspan="2">{medicationStatement.medicationText()}</td>
+    <td colspan="1">{medicationStatement.reasonCodeFirstRep.text}</td>
+</tr>
+<tr style="text-align: left;">
+    <td></td>
+    <td>{dosage.morningOrZero} - {dosage.noonOrZero} - {dosage.eveningOrZero} - {dosage.nightOrZero} {m:'' + dosage.unit}</td>
+    <td colspan="2">{msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</td>
+    <td>{msg:periodText(dosage.startDate, dosage.endDate)}</td>
+</tr>
+{/let}
+{/if}
+{/let}
+<tr style="text-align: left;">
+    <td></td>
+    <td colspan="4">Kommentar/e:
+        {#for note in mutation.notes}
+            {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
+        {/for}
+        {#if mutation.notes.isEmpty()}-{/if}
+    </td>
+</tr>

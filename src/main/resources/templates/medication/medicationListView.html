@@ -19,15 +19,10 @@
     {#for historyOfMed in medications}
     <table style="margin: 1em; text-align: center;">
         <tr>
-            <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfMed.medicationText()}</td>
+            <td colspan="5" style="text-align: left; font-weight: bold;">{historyOfMed.medicationText()}</td>
         </tr>
         {#for mutation in historyOfMed}
-        <tr style="text">
-            <td>{mutation.type()}</td>
-            <td>{mutation.dateTime.uiText()}</td>
-            <td>{mutation.resourceType.name()}</td>
-            <td>(später)</td>
-        </tr>
+            {#medicationMutation mutation=mutation index=mutation_count /}
         {/for}
     </table>
     {/for}

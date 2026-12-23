@@ -20,6 +20,7 @@ import static com.cistec.emed.definitions.ChEmedConst.DOC_SECTION_MTP;
 import static com.cistec.emed.service.fhir.EMedFhirHelper.getComposition;
 import static com.cistec.emed.service.fhir.EMedFhirHelper.getResources;
 
+// TODO: rename to "DocumentViewController" if still needed, add additional document types
 public class MedicationDetailController extends Controller {
     @Inject
     EMedService eMedService;

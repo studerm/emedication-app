@@ -54,7 +54,6 @@ public class MedicationListController extends Controller {
     public TemplateInstance medicationListView(@NotBlank @RestQuery String pid) throws IOException {
         Log.infov("PID={0}: showing medication list entries", pid);
 
-        // TODO: use aggregated resources or med-list? helpers needed to build history view/s?
         Map<ResourceType, List<? extends DomainResource>> resourceMap = getAggregatedResources(pid);
         Map<HistoryRealm, List<List<Mutation>>> historyMap = historyCalculator.buildHistoryMap(resourceMap);
         return Templates.medicationListView(pid, historyMap.get(HistoryRealm.MEDICATION), historyMap.get(HistoryRealm.PRESCRIPTION), historyMap.get(HistoryRealm.DISPENSE));

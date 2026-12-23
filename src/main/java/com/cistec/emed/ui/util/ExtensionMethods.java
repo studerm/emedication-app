@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import static com.cistec.emed.service.fhir.EMedFhirHelper.getFirstIdentifier;
 
@@ -57,7 +58,7 @@ public class ExtensionMethods {
             }
         }
         throw new IllegalStateException("Failed to find medication info in mutation list, first resource with identifier="
-                + getFirstIdentifier(mutationList.getFirst().resource()).getValue());
+                + Objects.requireNonNull(getFirstIdentifier(mutationList.getFirst().resource())).getValue());
     }
 
     public static String medicationText(DomainResource resource) {
@@ -71,16 +72,22 @@ public class ExtensionMethods {
     }
 
     public static String informationSourceText(MedicationStatement statement) {
-        Resource isRes = (Resource) statement.getInformationSource().getResource();
-        return switch (isRes.getResourceType()) {
+        return authorInfoText((DomainResource) statement.getInformationSource().getResource());
+    }
+
+    public static String authorInfoText(DomainResource resource) {
+        if (resource == null) {
+            return "(missing)";
+        }
+        return switch (resource.getResourceType()) {
             case PractitionerRole -> {
-                PractitionerRole pr = (PractitionerRole) isRes;
+                PractitionerRole pr = (PractitionerRole) resource;
                 yield humanNameText(((Practitioner) pr.getPractitioner().getResource()).getNameFirstRep()) +
                         " (" + ((Organization) pr.getOrganization().getResource()).getName() + ")";
             }
-            case Patient -> "PAT";
-            case RelatedPerson -> "RELP";
-            default -> "unknown (" + isRes.fhirType() + ")";
+            case Patient -> "Patient: " + humanNameText(((Patient) resource).getNameFirstRep());
+            case RelatedPerson -> "Bezugsperson: " + humanNameText(((RelatedPerson) resource).getNameFirstRep());
+            default -> "unknown (" + resource.fhirType() + ")";
         };
     }
 
