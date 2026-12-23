@@ -19,7 +19,7 @@ public class MessageHelper {
         } else if (end != null) {
             return i18n.formatMessage("period.endOnly", end);
         }
-        return "";
+        return i18n.getMessage("period.undefined");
     }
 
     public static String routeAndPatientText(String route, String patientInstruction) {

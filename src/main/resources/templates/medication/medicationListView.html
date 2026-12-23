@@ -38,12 +38,7 @@
             <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfPrescription.medicationText()}</td>
         </tr>
         {#for mutation in historyOfPrescription}
-        <tr style="text">
-            <td>{mutation.type()}</td>
-            <td>{mutation.dateTime.uiText()}</td>
-            <td>{mutation.resourceType.name()}</td>
-            <td>(später)</td>
-        </tr>
+            {#prescriptionMutation mutation=mutation index=mutation_count /}
         {/for}
     </table>
     {/for}

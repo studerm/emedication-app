@@ -15,8 +15,8 @@
 </tr>
 <tr style="text-align: left;">
     <td></td>
-    <td>{dosage.morningOrZero} - {dosage.noonOrZero} - {dosage.eveningOrZero} - {dosage.nightOrZero} {m:'' + dosage.unit}</td>
-    <td colspan="2">{msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</td>
+    <td>Dosierung</td>
+    <td colspan="2">{dosage.morningOrZero} - {dosage.noonOrZero} - {dosage.eveningOrZero} - {dosage.nightOrZero} {m:'' + dosage.unit}, {msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</td>
     <td>{msg:periodText(dosage.startDate, dosage.endDate)}</td>
 </tr>
 {/let}
@@ -24,9 +24,10 @@
 {/let}
 <tr style="text-align: left;">
     <td></td>
-    <td colspan="4">Kommentar/e:
+    <td>Kommentar(e)</td>
+    <td colspan="3">
         {#for note in mutation.notes}
-            {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
+        {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
         {/for}
         {#if mutation.notes.isEmpty()}-{/if}
     </td>

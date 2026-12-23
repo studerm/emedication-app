@@ -1,0 +1,50 @@
+<tr style="font-style: italic; text-align: left;">
+    <td>{index}</td>
+    <td>{mutation.type()}</td>
+    <td>{mutation.dateTime.uiText()}</td>
+    <td colspan="2">{mutation.authorInfo.authorInfoText()}</td>
+</tr>
+{#let medicationRequest?=mutation.realmResource}
+{#if medicationRequest}
+{#let dosage=fhir:dosageScheme(medicationRequest.dosageInstruction) dispenseReq=fhir:dispenseRequest(medicationRequest.dispenseRequest, medicationRequest.substitution)}
+<tr style="text-align: left;">
+    <td></td>
+    <td>{medicationRequest.status.toCode()}</td>
+    <td colspan="2">{medicationRequest.medicationText()}</td>
+    <td colspan="1">{medicationRequest.reasonCodeFirstRep.text}</td>
+</tr>
+<tr style="text-align: left;">
+    <td></td>
+    <td>Dosierung</td>
+    <td colspan="2">{dosage.morningOrZero} - {dosage.noonOrZero} - {dosage.eveningOrZero} - {dosage.nightOrZero} {m:'' + dosage.unit}, {msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</td>
+    <td>{msg:periodText(dosage.startDate, dosage.endDate)}</td>
+</tr>
+{#if dispenseReq}
+<tr style="text-align: left;">
+    <td></td>
+    <td>Abgabe</td>
+    <td colspan="2">{dispenseReq.quantityCount} {m:'' + dispenseReq.quantityUnitOrDefault} / {dispenseReq.repeatsCount} Wiederholung(en)</td>
+    <td>{msg:periodText(dispenseReq.startDate, dispenseReq.endDate)}</td>
+</tr>
+<tr style="text-align: left;">
+    <td></td>
+    <td>Substitution</td>
+    <td colspan="4">{m:'' + dispenseReq.substitutionOrDefault}</td>
+</tr>
+<!--
+substitution
+-->
+{/if}
+{/let}
+{/if}
+{/let}
+<tr style="text-align: left;">
+    <td></td>
+    <td>Kommentar(e)</td>
+    <td colspan="3">
+        {#for note in mutation.notes}
+        {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
+        {/for}
+        {#if mutation.notes.isEmpty()}-{/if}
+    </td>
+</tr>

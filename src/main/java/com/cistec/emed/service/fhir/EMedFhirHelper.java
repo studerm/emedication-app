@@ -1,5 +1,6 @@
 package com.cistec.emed.service.fhir;
 
+import com.cistec.emed.model.DispenseRequest;
 import com.cistec.emed.model.DosageScheme;
 import com.google.common.collect.Lists;
 import io.quarkus.logging.Log;
@@ -167,6 +168,33 @@ public class EMedFhirHelper {
             }
         }
         return dosageScheme;
+    }
+
+    public static DispenseRequest dispenseRequest(
+            MedicationRequest.MedicationRequestDispenseRequestComponent requestComponent,
+            MedicationRequest.MedicationRequestSubstitutionComponent substitutionComponent) {
+        DispenseRequest dispenseRequest = new DispenseRequest();
+        Period period = requestComponent.getValidityPeriod();
+        if (period.hasStartElement()) {
+            dispenseRequest.setStartDate(toLocalDate(period.getStartElement()));
+        }
+        if (period.hasEndElement()) {
+            dispenseRequest.setEndDate(toLocalDate(period.getEndElement()));
+        }
+        if (requestComponent.hasQuantity()) {
+            Quantity quantity = requestComponent.getQuantity();
+            dispenseRequest.setQuantityCount(quantity.getValue());
+            dispenseRequest.setQuantityUnit(quantity.getSystem(), quantity.getCode());
+        }
+        if (requestComponent.hasNumberOfRepeatsAllowed()) {
+            dispenseRequest.setRepeatsCount(requestComponent.getNumberOfRepeatsAllowed());
+        }
+
+        if (substitutionComponent.hasAllowedCodeableConcept()) {
+            Coding substitutionCoding = substitutionComponent.getAllowedCodeableConcept().getCodingFirstRep();
+            dispenseRequest.setSubstitution(substitutionCoding.getSystem(), substitutionCoding.getCode());
+        }
+        return dispenseRequest;
     }
 
 }
