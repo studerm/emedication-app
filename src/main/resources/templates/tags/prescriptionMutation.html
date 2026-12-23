@@ -6,7 +6,9 @@
 </tr>
 {#let medicationRequest?=mutation.realmResource}
 {#if medicationRequest}
-{#let dosage=fhir:dosageScheme(medicationRequest.dosageInstruction) dispenseReq=fhir:dispenseRequest(medicationRequest.dispenseRequest, medicationRequest.substitution)}
+{#let
+    dosage=fhir:dosageScheme(medicationRequest.dosageInstruction)
+    dispenseReq=fhir:dispenseRequest(medicationRequest.dispenseRequest, medicationRequest.substitution)}
 <tr style="text-align: left;">
     <td></td>
     <td>{medicationRequest.status.toCode()}</td>
@@ -31,9 +33,6 @@
     <td>Substitution</td>
     <td colspan="4">{m:'' + dispenseReq.substitutionOrDefault}</td>
 </tr>
-<!--
-substitution
--->
 {/if}
 {/let}
 {/if}

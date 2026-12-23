@@ -1,0 +1,56 @@
+<tr style="font-style: italic; text-align: left;">
+    <td>{index}</td>
+    <td>{mutation.type()}</td>
+    <td>{mutation.dateTime.uiText()}</td>
+    <td colspan="2">{mutation.authorInfo.authorInfoText()}</td>
+</tr>
+
+{#let medicationDispense?=mutation.realmResource}
+<!-- MedicationDispense resource -->
+{#if medicationDispense.fhirType == 'MedicationDispense'}
+{#let
+    dispenseQuantity=fhir:dispenseQuantity(medicationDispense.quantity)
+    substitution=fhir:dispenseSubstitition(medicationDispense.substitution)}
+<tr style="text-align: left;">
+    <td></td>
+    <td>{medicationDispense.status.toCode()}</td>
+    <td colspan="2">{medicationDispense.medicationText()}</td>
+    <td></td>
+</tr>
+<tr style="text-align: left;">
+    <td></td>
+    <td>Abgabe</td>
+    <td>{dispenseQuantity.value} {m:'' + dispenseQuantity.unitOrDefault}</td>
+    <td>Substitution</td>
+    <td>{m:'' + substitution.substituted} {#if substitution.coding}({substitution.coding}){/if}</td>
+</tr>
+{/let}
+
+<!-- MedicationAdministration resource -->
+{#else if medicationDispense.fhirType == 'MedicationAdministration'}
+{#let dosage=fhir:dispenseDosage(medicationDispense.dosage)}
+<tr style="text-align: left;">
+    <td></td>
+    <td>{medicationDispense.status.toCode()}</td>
+    <td colspan="2">{medicationDispense.medicationText()}</td>
+    <td>{medicationDispense.reasonCodeFirstRep.text}</td>
+</tr>
+<tr style="text-align: left;">
+    <td></td>
+    <td>Verabreichung</td>
+    <td colspan="3">{dosage.doseValue} {m:'' + dosage.doseUnitOrDefault}, Route: {m:'' + dosage.routeOrDefault}, Methode: {m:'' + dosage.methodOrDefault}</td>
+</tr>
+{/let}
+{/if}
+{/let}
+
+<tr style="text-align: left;">
+    <td></td>
+    <td>Kommentar(e)</td>
+    <td colspan="3">
+        {#for note in mutation.notes}
+        {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
+        {/for}
+        {#if mutation.notes.isEmpty()}-{/if}
+    </td>
+</tr>

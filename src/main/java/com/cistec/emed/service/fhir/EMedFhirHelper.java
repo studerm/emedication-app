@@ -1,7 +1,9 @@
 package com.cistec.emed.service.fhir;
 
+import com.cistec.emed.model.Quantity;
 import com.cistec.emed.model.DispenseRequest;
 import com.cistec.emed.model.DosageScheme;
+import com.cistec.emed.model.Substitution;
 import com.google.common.collect.Lists;
 import io.quarkus.logging.Log;
 import io.quarkus.qute.TemplateExtension;
@@ -151,7 +153,7 @@ public class EMedFhirHelper {
                 dosageScheme.setRoute(route.getSystem(), route.getCode());
             }
 
-            Quantity quantity = dosage.getDoseAndRateFirstRep().getDoseQuantity();
+            org.hl7.fhir.r4.model.Quantity quantity = dosage.getDoseAndRateFirstRep().getDoseQuantity();
             dosageScheme.setUnit(quantity.getSystem(), quantity.getCode()); // e.g. code 732936001 for "Tablet"
             BigDecimal quantityValue = quantity.getValue();
             if (dosage.getTiming().getRepeat().hasWhen(MORN)) {
@@ -182,7 +184,7 @@ public class EMedFhirHelper {
             dispenseRequest.setEndDate(toLocalDate(period.getEndElement()));
         }
         if (requestComponent.hasQuantity()) {
-            Quantity quantity = requestComponent.getQuantity();
+            org.hl7.fhir.r4.model.Quantity quantity = requestComponent.getQuantity();
             dispenseRequest.setQuantityCount(quantity.getValue());
             dispenseRequest.setQuantityUnit(quantity.getSystem(), quantity.getCode());
         }
@@ -197,4 +199,40 @@ public class EMedFhirHelper {
         return dispenseRequest;
     }
 
+    public static Quantity dispenseQuantity(org.hl7.fhir.r4.model.Quantity fhirQuantity) {
+        Quantity quantity = new Quantity();
+        if (!fhirQuantity.isEmpty()) {
+            quantity.setValue(fhirQuantity.getValue());
+            quantity.setUnit(fhirQuantity.getSystem(), fhirQuantity.getCode());
+        }
+        return quantity;
+    }
+
+    public static Substitution dispenseSubstitition(MedicationDispense.MedicationDispenseSubstitutionComponent substitutionComponent) {
+        Substitution substitution = new Substitution();
+        substitution.setSubstituted(substitutionComponent.getWasSubstituted());
+        if (substitutionComponent.hasType()) {
+            Coding substitutionCoding = substitutionComponent.getType().getCodingFirstRep();
+            substitution.setCoding(substitutionCoding.getSystem(), substitutionCoding.getCode());
+        }
+        return substitution;
+    }
+
+    public static com.cistec.emed.model.Dosage dispenseDosage(MedicationAdministration.MedicationAdministrationDosageComponent dosageComponent) {
+        com.cistec.emed.model.Dosage dosage = new com.cistec.emed.model.Dosage();
+        if (dosageComponent.hasRoute()) {
+            Coding routeCoding = dosageComponent.getRoute().getCodingFirstRep();
+            dosage.setRoute(routeCoding.getSystem(), routeCoding.getCode());
+        }
+        if (dosageComponent.hasMethod()) {
+            Coding methodCoding = dosageComponent.getMethod().getCodingFirstRep();
+            dosage.setMethod(methodCoding.getSystem(), methodCoding.getCode());
+        }
+        if (dosageComponent.hasDose()) {
+            org.hl7.fhir.r4.model.Quantity quantity = dosageComponent.getDose();
+            dosage.setDoseValue(quantity.getValue());
+            dosage.setDoseUnit(quantity.getSystem(), quantity.getCode());
+        }
+        return dosage;
+    }
 }

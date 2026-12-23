@@ -54,12 +54,7 @@
             <td colspan="4" style="text-align: left; font-weight: bold;">{historyOfDispense.medicationText()}</td>
         </tr>
         {#for mutation in historyOfDispense}
-        <tr style="text">
-            <td>{mutation.type()}</td>
-            <td>{mutation.dateTime.uiText()}</td>
-            <td>{mutation.resourceType.name()}</td>
-            <td>(später)</td>
-        </tr>
+            {#dispenseMutation mutation=mutation index=mutation_count /}
         {/for}
     </table>
     {/for}
@@ -67,7 +62,7 @@
 {/if}
 
 <h3>Dokumente</h3>
-<div>
+<div style="padding-bottom: 16px;">
     <table class="tableSimple">
         <tr>
             <th>Medication List</th>
