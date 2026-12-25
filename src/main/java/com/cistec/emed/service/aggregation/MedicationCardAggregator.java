@@ -44,6 +44,7 @@ public class MedicationCardAggregator {
                     // MedicationStatement is valid (re-add)
                     MedicationStatement ms = getSingleResource(referencedResource, DOC_SECTION_MTP, MedicationStatement.class);
                     ms.setStatus(MedicationStatement.MedicationStatementStatus.ACTIVE);
+                    medicationStatements.add(ms);
                 }
                 case CHANGE -> {
                     // MedicationStatement replaced by PADV
@@ -58,10 +59,12 @@ public class MedicationCardAggregator {
                     MedicationStatement ms = getSingleResource(referencedResource, DOC_SECTION_MTP, MedicationStatement.class);
                     ms.setStatus(MedicationStatement.MedicationStatementStatus.ONHOLD); // unclear if correct
                     copyNotes(observation, ms);
+                    medicationStatements.add(ms);
                 }
                 case COMMENT -> {
                     MedicationStatement ms = getSingleResource(referencedResource, DOC_SECTION_MTP, MedicationStatement.class);
                     copyNotes(observation, ms);
+                    medicationStatements.add(ms);
                 }
                 default -> throw new IllegalArgumentException("PADV code " + code + " not (yet) supported");
             }

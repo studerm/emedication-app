@@ -22,7 +22,7 @@
     <td>Abgabe</td>
     <td>{dispenseQuantity.value} {m:'' + dispenseQuantity.unitOrDefault}</td>
     <td>Substitution</td>
-    <td>{m:'' + substitution.substituted} {#if substitution.coding}({substitution.coding}){/if}</td>
+    <td>{m:'' + substitution.substituted} {#if substitution.coding}({m:'' + substitution.coding}){/if}</td>
 </tr>
 {/let}
 
