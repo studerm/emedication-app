@@ -40,14 +40,19 @@ public class MedicationCardAggregator {
             mtpDocs.remove(referencedResource);
 
             switch (code) {
+                case OK -> {
+                    // MedicationStatement is valid (re-add)
+                    MedicationStatement ms = getSingleResource(referencedResource, DOC_SECTION_MTP, MedicationStatement.class);
+                    ms.setStatus(MedicationStatement.MedicationStatementStatus.ACTIVE);
+                }
                 case CHANGE -> {
-                    // MedicalStatement replaced by PADV
+                    // MedicationStatement replaced by PADV
                     Extension changedMS = observation.getExtensionByUrl(EXT_URL_CHANGED_MED_STATEMENT);
                     MedicationStatement medicalStatement = (MedicationStatement) changedMS.castToReference(changedMS.getValue()).getResource();
                     medicationStatements.add(medicalStatement);
                 }
                 case CANCEL -> {
-                    // noop: MedicalStatement no longer valid
+                    // noop: MedicationStatement no longer valid
                 }
                 case REFUSE -> {
                     MedicationStatement ms = getSingleResource(referencedResource, DOC_SECTION_MTP, MedicationStatement.class);

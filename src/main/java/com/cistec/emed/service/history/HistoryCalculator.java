@@ -26,6 +26,9 @@ public class HistoryCalculator {
         Map<String, List<Mutation>> historyMap = new HashMap<>(); // key = parentDocument link (URL depending on doc type)
         newContextResources.forEach(res -> {
             Extension resourceLink = res.getExtensionByUrl(getExtensionUrl(res));
+            /* Log.infov("* ADDING NEW RESOURCE: docId={0}, resId={1}",
+                    ((Identifier) resourceLink.getExtensionByUrl("externalDocumentId").getValue()).getValue(),
+                    ((Identifier) resourceLink.getExtensionByUrl("id").getValue()).getValue()); */
             List<Mutation> contextHistory = new ArrayList<>();
             contextHistory.add(new Mutation(getRealm(res), MutationType.NEW, resourceLink, res, null));
             historyMap.put(toMapKey(resourceLink), contextHistory);
@@ -33,17 +36,20 @@ public class HistoryCalculator {
 
         // update history map according to PADV resource
         pharmaceuticalAdvices.forEach(obs -> {
-            Extension previousResourceLink = getPreviousResourceLink(obs);
-            if (previousResourceLink == null) {
+            Extension resourceLink = getReferencedResourceLink(obs);
+            /* Log.infov("* PROCESSING PADV RESOURCE: referencing docId={0}, resId={1}",
+                    ((Identifier) resourceLink.getExtensionByUrl("externalDocumentId").getValue()).getValue(),
+                    ((Identifier) resourceLink.getExtensionByUrl("id").getValue()).getValue()); */
+            if (resourceLink == null) {
                 Log.infov("Skipping PADV observation without link to previous resource, identifier={0}", obs.getIdentifierFirstRep().getValue());
                 return;
             }
 
             // retrieve context history referenced by PADV
-            List<Mutation> contextHistory = historyMap.remove(toMapKey(previousResourceLink));
+            List<Mutation> contextHistory = historyMap.get(toMapKey(resourceLink));
             if (contextHistory == null) {
-                Identifier docId = (Identifier) previousResourceLink.getExtensionByUrl("externalDocumentId").getValue();
-                Identifier resId = (Identifier) previousResourceLink.getExtensionByUrl("id").getValue();
+                Identifier docId = (Identifier) resourceLink.getExtensionByUrl("externalDocumentId").getValue();
+                Identifier resId = (Identifier) resourceLink.getExtensionByUrl("id").getValue();
                 throw new IllegalStateException("Mutation history not found, previous document=" + docId.getValue() + " / resource=" + resId.getValue());
             }
 
@@ -51,16 +57,15 @@ public class HistoryCalculator {
             DomainResource changedResource = getChangedResource(obs);
             Mutation previousMutation = contextHistory.getFirst();
             MutationType mutationType = switch (PADVCode.valueOf(obs.getCode().getCodingFirstRep().getCode())) {
+                case OK -> MutationType.CONFIRMED;
                 case CANCEL -> MutationType.CANCELLED;
                 case COMMENT -> MutationType.COMMENTED;
                 case REFUSE -> MutationType.REFUSED;
                 default -> MutationType.CHANGED;
             };
 
-            Extension resourceLink = obs.getExtensionByUrl(EXT_URL_PADV);
             Mutation mutation = new Mutation(previousMutation.realm(), mutationType, resourceLink, obs, changedResource);
             contextHistory.addFirst(mutation);
-            historyMap.put(toMapKey(resourceLink), contextHistory);
         });
 
         return groupByRealm(historyMap);
@@ -124,7 +129,7 @@ public class HistoryCalculator {
         };
     }
 
-    private Extension getPreviousResourceLink(Observation observation) {
+    private Extension getReferencedResourceLink(Observation observation) {
         if (observation.hasExtension(EXT_URL_MTP)) {
             return observation.getExtensionByUrl(EXT_URL_MTP);
         } else if (observation.hasExtension(EXT_URL_PRE)) {
