@@ -28,7 +28,7 @@ public class FileStorageService {
             return stream.filter(Files::isDirectory)
                     .map(this::toPatientInfo)
                     .filter(Objects::nonNull)
-                    .sorted(Comparator.comparing(PatientInfo::lastName))
+                    .sorted(Comparator.comparing(PatientInfo::lastName).thenComparing(PatientInfo::firstName))
                     .toList();
         }
     }
