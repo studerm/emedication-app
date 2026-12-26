@@ -7,6 +7,7 @@ public enum PADVCode {
     OK,
     CHANGE,
     CANCEL,
+    SUSPEND,
     REFUSE,
     COMMENT;
 }

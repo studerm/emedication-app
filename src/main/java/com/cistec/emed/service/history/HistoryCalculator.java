@@ -59,8 +59,9 @@ public class HistoryCalculator {
             MutationType mutationType = switch (PADVCode.valueOf(obs.getCode().getCodingFirstRep().getCode())) {
                 case OK -> MutationType.CONFIRMED;
                 case CANCEL -> MutationType.CANCELLED;
-                case COMMENT -> MutationType.COMMENTED;
+                case SUSPEND -> MutationType.SUSPENDED;
                 case REFUSE -> MutationType.REFUSED;
+                case COMMENT -> MutationType.COMMENTED;
                 default -> MutationType.CHANGED;
             };
 

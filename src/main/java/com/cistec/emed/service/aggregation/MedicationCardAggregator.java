@@ -55,6 +55,9 @@ public class MedicationCardAggregator {
                 case CANCEL -> {
                     // noop: MedicationStatement no longer valid
                 }
+                case SUSPEND -> {
+                    // noop: MedicationStatement not part of current medication
+                }
                 case REFUSE -> {
                     MedicationStatement ms = getSingleResource(referencedResource, DOC_SECTION_MTP, MedicationStatement.class);
                     ms.setStatus(MedicationStatement.MedicationStatementStatus.ONHOLD); // unclear if correct
