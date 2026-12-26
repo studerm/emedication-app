@@ -24,7 +24,6 @@
         <th>Einnahme</th>
         <th>Grund</th>
         <th>Gültigkeit</th>
-        <th>Status</th>
         <th>Kommentar</th>
         </thead>
         <tbody>
@@ -39,7 +38,6 @@
             <td>{msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</td>
             <td>{ms.reasonCodeFirstRep.text}</td>
             <td>{msg:periodText(dosage.startDate, dosage.endDate)}</td>
-            <td>{ms.status.toCode()}</td>
             <td>{#for note in ms.note}
                 {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
                 {/for}</td>
