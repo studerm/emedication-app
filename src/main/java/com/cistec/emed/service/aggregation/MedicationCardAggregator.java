@@ -83,7 +83,7 @@ public class MedicationCardAggregator {
                     ms.getMeta().setProfile(updatedProfile);
                     return ms;
                 })
-                .toList();
+                .collect(Collectors.toList());
 
         Log.infov("End of aggregation: {0} medical statements", medicationStatements.size());
         return medicationStatements;

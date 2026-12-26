@@ -21,6 +21,7 @@ import org.hl7.fhir.r4.model.*;
 import org.jboss.resteasy.reactive.RestQuery;
 
 import java.io.IOException;
+import java.util.Comparator;
 import java.util.List;
 
 import static com.cistec.emed.definitions.ChEmedConst.AGGREGATOR_SYSTEM_NAME;
@@ -47,6 +48,7 @@ public class MedicationCardController extends Controller {
     public TemplateInstance medicationCardView(@NotBlank @RestQuery String pid) throws IOException {
         Log.infov("PID={0}: showing medication card statements", pid);
         List<MedicationStatement> medicationStatements = getMedicationStatementsFor(pid);
+        medicationStatements.sort(Comparator.comparing(this::getMedicationName));
         return Templates.medicationCardView(pid, medicationStatements);
     }
 
@@ -74,5 +76,10 @@ public class MedicationCardController extends Controller {
         PatientDocPaths patientDocPaths = storageService.getPatientDocPaths(pid);
         List<EmedDocument> emedDocuments = eMedService.loadEmedDocuments(pid, patientDocPaths.docPaths());
         return medicationCardAggregator.aggregateResources(emedDocuments);
+    }
+
+    private String getMedicationName(MedicationStatement medicationStatement) {
+        CodeableConcept medicationCode = ((Medication) medicationStatement.getMedicationReference().getResource()).getCode();
+        return medicationCode.hasText() ? medicationCode.getText() : medicationCode.getCodingFirstRep().getDisplay();
     }
 }
