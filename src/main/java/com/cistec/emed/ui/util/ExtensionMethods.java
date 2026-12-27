@@ -36,14 +36,14 @@ public class ExtensionMethods {
 
     public static String uiText(Medication medication) {
         CodeableConcept codeableConcept = medication.getCode();
+        if (codeableConcept.hasText()) {
+            return codeableConcept.getText();
+        }
         if (codeableConcept.hasCoding()) {
             Coding coding = codeableConcept.getCodingFirstRep();
             if (coding.hasDisplay()) {
                 return coding.getDisplay();
             }
-        }
-        if (codeableConcept.hasText()) {
-            return codeableConcept.getText();
         }
         return "?";
     }
