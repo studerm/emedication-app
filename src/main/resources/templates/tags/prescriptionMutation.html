@@ -1,49 +1,43 @@
-<tr style="font-style: italic; text-align: left;">
-    <td>{index}</td>
-    <td>{mutation.type()}</td>
-    <td>{mutation.dateTime.uiText()}</td>
-    <td colspan="2">{mutation.authorInfo.authorInfoText()}</td>
-</tr>
-{#let medicationRequest?=mutation.realmResource}
-{#if medicationRequest}
-{#let
-    dosage=fhir:dosageScheme(medicationRequest.dosageInstruction)
-    dispenseReq=fhir:dispenseRequest(medicationRequest.dispenseRequest, medicationRequest.substitution)}
-<tr style="text-align: left;">
-    <td></td>
-    <td>{medicationRequest.status.toCode()}</td>
-    <td colspan="2">{medicationRequest.medicationText()}</td>
-    <td colspan="1">{medicationRequest.reasonCodeFirstRep.text}</td>
-</tr>
-<tr style="text-align: left;">
-    <td></td>
-    <td>Dosierung</td>
-    <td colspan="2">{dosage.morningOrZero} - {dosage.noonOrZero} - {dosage.eveningOrZero} - {dosage.nightOrZero} {m:'' + dosage.unit}, {msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</td>
-    <td>{msg:periodText(dosage.startDate, dosage.endDate)}</td>
-</tr>
-{#if dispenseReq}
-<tr style="text-align: left;">
-    <td></td>
-    <td>Abgabe</td>
-    <td colspan="2">{dispenseReq.quantityCount} {m:'' + dispenseReq.quantityUnitOrDefault} / {dispenseReq.repeatsCount} Wiederholung(en)</td>
-    <td>{msg:periodText(dispenseReq.startDate, dispenseReq.endDate)}</td>
-</tr>
-<tr style="text-align: left;">
-    <td></td>
-    <td>Substitution</td>
-    <td colspan="4">{m:'' + dispenseReq.substitutionOrDefault}</td>
-</tr>
-{/if}
-{/let}
-{/if}
-{/let}
-<tr style="text-align: left;">
-    <td></td>
-    <td>Kommentar(e)</td>
-    <td colspan="3">
-        {#for note in mutation.notes}
-        {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
+<details class="med-item" data-status="{historyOfPrescription.first.type()}">
+    <summary>
+        <span class="med-name">{historyOfPrescription.medicationText()}</span>
+        <span><span class="med-label">Letzte Änderung:</span> <span>{historyOfPrescription.first.dateTime.uiText()}</span></span>
+        <span class="med-status"></span>
+    </summary>
+    <div class="med-history">
+        {#for mutation in historyOfPrescription}
+        <div class="med-entry">
+            <div class="med-entry-head">
+                <span>{mutation_count}</span>
+                <span class="med-entry-status">{mutation.type()}</span>
+                <span>{mutation.dateTime.uiText()}</span>
+                <span>{mutation.authorInfo.authorInfoText()}</span>
+            </div>
+            {#let medicationRequest?=mutation.realmResource}
+            {#if medicationRequest}
+            {#let
+            dosage=fhir:dosageScheme(medicationRequest.dosageInstruction)
+            dispenseReq=fhir:dispenseRequest(medicationRequest.dispenseRequest, medicationRequest.substitution)}
+            <div><span class="med-label">Status:</span> <span>{medicationRequest.status.toCode()}</span></div>
+            <div><span class="med-label">Medikament:</span> <span>{medicationRequest.medicationText()}</span></div>
+            <div><span class="med-label">Schema:</span> <span>{dosage.morningOrZero} - {dosage.noonOrZero} - {dosage.eveningOrZero} - {dosage.nightOrZero} {m:'' + dosage.unit}</span></div>
+            <div><span class="med-label">Anwendung:</span> <span>{msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</span></div>
+            <div><span class="med-label">Gültigkeit:</span> <span>{msg:periodText(dosage.startDate, dosage.endDate)}</span></div>
+            {#if dispenseReq}
+            <div><span class="med-label">Abgabe:</span> <span>{dispenseReq.quantityCount} {m:'' + dispenseReq.quantityUnitOrDefault} / {dispenseReq.repeatsCount} Wiederholung(en)</span></div>
+            <div><span class="med-label">Abgabezeitraum:</span> <span>{msg:periodText(dispenseReq.startDate, dispenseReq.endDate)}</span></div>
+            <div><span class="med-label">Substitution:</span> <span>{m:'' + dispenseReq.substitutionOrDefault}</span></div>
+            {/if}
+            {/let}
+            {/if}
+            {/let}
+            <div><span class="med-label">Kommentar(e):</span> <span>
+                {#for note in mutation.notes}
+                    {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
+                {/for}
+                {#if mutation.notes.isEmpty()}-{/if}
+            </span></div>
+        </div>
         {/for}
-        {#if mutation.notes.isEmpty()}-{/if}
-    </td>
-</tr>
+    </div>
+</details>

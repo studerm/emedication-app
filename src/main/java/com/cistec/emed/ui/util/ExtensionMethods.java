@@ -1,5 +1,6 @@
 package com.cistec.emed.ui.util;
 
+import com.cistec.emed.model.history.HistoryRealm;
 import com.cistec.emed.model.history.Mutation;
 import io.quarkus.qute.TemplateExtension;
 import org.hl7.fhir.r4.model.*;
@@ -29,6 +30,8 @@ public class ExtensionMethods {
 
     // -- CH:EMED specific methods ---
 
+    // TODO: consider merging the med-uiText methods (param to define if coding or text is preferred)
+
     public static String medicationText(Type medicationRef) {
         Medication medication = (Medication) ((Reference) medicationRef).getResource();
         return medication != null ? uiText(medication) : "?";
@@ -39,12 +42,13 @@ public class ExtensionMethods {
         if (codeableConcept.hasText()) {
             return codeableConcept.getText();
         }
+        /* TODO: verify if needed (text is without, coding with number of meds)
         if (codeableConcept.hasCoding()) {
             Coding coding = codeableConcept.getCodingFirstRep();
             if (coding.hasDisplay()) {
                 return coding.getDisplay();
             }
-        }
+        } */
         return "?";
     }
 
@@ -69,6 +73,46 @@ public class ExtensionMethods {
             case MedicationAdministration -> medicationText(((MedicationAdministration) resource).getMedication());
             default -> "No medication info found in resource with type=" + resource.getResourceType().name();
         };
+    }
+
+    public static String medicationCodingText(Type medicationRef) {
+        Medication medication = (Medication) ((Reference) medicationRef).getResource();
+        return medication != null ? uiCodingText(medication) : "?";
+    }
+
+    public static String uiCodingText(Medication medication) {
+        CodeableConcept codeableConcept = medication.getCode();
+        if (codeableConcept.hasCoding()) {
+            Coding coding = codeableConcept.getCodingFirstRep();
+            if (coding.hasDisplay()) {
+                return coding.getDisplay();
+            }
+        }
+        return "?";
+    }
+
+    public static String medicationCodingText(DomainResource resource) {
+        return switch (resource.getResourceType()) {
+            case MedicationStatement -> medicationCodingText(((MedicationStatement) resource).getMedication());
+            case MedicationRequest -> medicationCodingText(((MedicationRequest) resource).getMedication());
+            case MedicationDispense -> medicationCodingText(((MedicationDispense) resource).getMedication());
+            case MedicationAdministration -> medicationCodingText(((MedicationAdministration) resource).getMedication());
+            default -> "No medication info found in resource with type=" + resource.getResourceType().name();
+        };
+    }
+
+    public static MedicationStatement latestMedicationStatement(List<Mutation> mutationList) {
+        for (Mutation mutation : mutationList) {
+            if (mutation.realm() != HistoryRealm.MEDICATION) {
+                throw new IllegalArgumentException("MedicationStatement lookup only supported for MEDICATION realm");
+            }
+            if (mutation.isPadvWithChange()) {
+                return (MedicationStatement) mutation.changedResource();
+            } else if (mutation.getResourceType() == ResourceType.MedicationStatement) {
+                return (MedicationStatement) mutation.resource();
+            }
+        }
+        throw new IllegalStateException("Failed to find MedicationStatement in history");
     }
 
     public static String informationSourceText(MedicationStatement statement) {

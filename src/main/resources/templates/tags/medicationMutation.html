@@ -1,34 +1,38 @@
-<tr style="font-style: italic; text-align: left;">
-    <td>{index}</td>
-    <td>{mutation.type()}</td>
-    <td>{mutation.dateTime.uiText()}</td>
-    <td colspan="2">{mutation.authorInfo.authorInfoText()}</td>
-</tr>
-{#let medicationStatement?=mutation.realmResource}
-{#if medicationStatement}
-{#let dosage=fhir:dosageScheme(medicationStatement.dosage)}
-<tr style="text-align: left;">
-    <td></td>
-    <td>{medicationStatement.status.toCode()}</td>
-    <td colspan="2">{medicationStatement.medicationText()}</td>
-    <td colspan="1">{medicationStatement.reasonCodeFirstRep.text}</td>
-</tr>
-<tr style="text-align: left;">
-    <td></td>
-    <td>Dosierung</td>
-    <td colspan="2">{dosage.morningOrZero} - {dosage.noonOrZero} - {dosage.eveningOrZero} - {dosage.nightOrZero} {m:'' + dosage.unit}, {msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</td>
-    <td>{msg:periodText(dosage.startDate, dosage.endDate)}</td>
-</tr>
-{/let}
-{/if}
-{/let}
-<tr style="text-align: left;">
-    <td></td>
-    <td>Kommentar(e)</td>
-    <td colspan="3">
-        {#for note in mutation.notes}
-        {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
+<details class="med-item" data-status="{historyOfMed.first.type()}">
+    <summary>
+        <span class="med-name">{historyOfMed.medicationText()}</span>
+        <span><span class="med-label">Letzte Änderung:</span> <span>{historyOfMed.first.dateTime.uiText()}</span></span>
+        <span><span class="med-label">Grund:</span> <span>{historyOfMed.latestMedicationStatement().reasonCodeFirstRep.text}</span></span>
+        <span class="med-status"></span>
+    </summary>
+    <div class="med-history">
+        {#for mutation in historyOfMed}
+        <div class="med-entry">
+            <div class="med-entry-head">
+                <span>{mutation_count}</span>
+                <span class="med-entry-status">{mutation.type()}</span>
+                <span>{mutation.dateTime.uiText()}</span>
+                <span>{mutation.authorInfo.authorInfoText()}</span>
+            </div>
+            {#let medicationStatement?=mutation.realmResource}
+            {#if medicationStatement}
+            {#let dosage=fhir:dosageScheme(medicationStatement.dosage)}
+            <div><span class="med-label">Status:</span> <span>{medicationStatement.status.toCode()}</span></div>
+            <div><span class="med-label">Medikament:</span> <span>{medicationStatement.medicationText()}</span></div>
+            <div><span class="med-label">Grund:</span> <span>{medicationStatement.reasonCodeFirstRep.text}</span></div>
+            <div><span class="med-label">Schema:</span> <span>{dosage.morningOrZero} - {dosage.noonOrZero} - {dosage.eveningOrZero} - {dosage.nightOrZero} {m:'' + dosage.unit}</span></div>
+            <div><span class="med-label">Anwendung:</span> <span>{msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</span></div>
+            <div><span class="med-label">Gültigkeit:</span> <span>{msg:periodText(dosage.startDate, dosage.endDate)}</span></div>
+            {/let}
+            {/if}
+            {/let}
+            <div><span class="med-label">Kommentar(e):</span> <span>
+                {#for note in mutation.notes}
+                    {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
+                {/for}
+                {#if mutation.notes.isEmpty()}-{/if}
+            </span></div>
+        </div>
         {/for}
-        {#if mutation.notes.isEmpty()}-{/if}
-    </td>
-</tr>
+    </div>
+</details>
