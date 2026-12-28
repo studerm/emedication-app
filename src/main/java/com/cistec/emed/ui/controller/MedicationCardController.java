@@ -42,7 +42,6 @@ public class MedicationCardController extends Controller {
     @CheckedTemplate(basePath = "medication", requireTypeSafeExpressions = false)
     public static class Templates {
         public static native TemplateInstance medicationCardView(String pid, List<MedicationStatement> medicationStatements);
-        public static native TemplateInstance medicationCardView2(String pid, List<MedicationStatement> medicationStatements);
     }
 
     @Path("/emed/medication-card-view")
@@ -51,14 +50,6 @@ public class MedicationCardController extends Controller {
         List<MedicationStatement> medicationStatements = getMedicationStatementsFor(pid);
         medicationStatements.sort(Comparator.comparing(this::getMedicationName));
         return Templates.medicationCardView(pid, medicationStatements);
-    }
-
-    @Path("/emed/medication-card-view-2")
-    public TemplateInstance medicationCardView2(@NotBlank @RestQuery String pid) throws IOException {
-        Log.infov("PID={0}: showing medication card statements", pid);
-        List<MedicationStatement> medicationStatements = getMedicationStatementsFor(pid);
-        medicationStatements.sort(Comparator.comparing(this::getMedicationName));
-        return Templates.medicationCardView2(pid, medicationStatements);
     }
 
     @Path("/emed/medicationcard")

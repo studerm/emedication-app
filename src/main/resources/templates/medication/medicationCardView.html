@@ -2,61 +2,121 @@
 {#title}CH:EMED - Medication Card (Statements){/title}
 {#moreStyles}
 <style>
-    .smallerText {
-      font-size: smaller;
+    .med-section {
+        --med-label-width: 8em; /* Breite der Bezeichnungen in den Details */
+        padding: 16px;
+        font-family: Verdana, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        color: #000;
+    }
+
+    .med-item { margin-bottom: 4px; }
+
+    /* Zeile 1: immer sichtbar. Spaltenbreiten hier anpassen. */
+    .med-item > summary {
+        display: grid;
+        grid-template-columns: 1em minmax(0, 2.2fr) minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1.4fr);
+        column-gap: 16px;
+        align-items: center;
+        padding: 8px 16px;
+        background: #f1f1f1;
+        cursor: pointer;
+        list-style: none;
+        overflow-wrap: anywhere;
+    }
+    .med-item > summary::-webkit-details-marker { display: none; }
+    .med-item > summary:hover { background: #e4e4e4; }
+    .med-item > summary:focus-visible { outline: 2px solid #005fcc; outline-offset: 2px; }
+
+    /* Pfeil als Auf-/Zuklapp-Anzeige */
+    .med-item > summary::before {
+        content: "";
+        width: 0.45em;
+        height: 0.45em;
+        border: solid #444;
+        border-width: 0 2px 2px 0;
+        transform: rotate(-45deg);
+        align-self: center;
+    }
+    .med-item[open] > summary::before { transform: rotate(45deg); }
+
+    .med-name { font-weight: bold; }
+
+    /* Zeilen 2-4: aufklappbar */
+    .med-details { padding: 4px 16px 12px calc(32px + 1em); }
+    .med-details > div {
+        display: grid;
+        grid-template-columns: var(--med-label-width) minmax(0, 1fr);
+        column-gap: 16px;
+        padding: 4px 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* Bezeichnungen: in Zeile 1 klein über dem Wert, in den Details links davon */
+    .med-label { color: #555; }
+    .med-item > summary .med-label { display: block; font-size: 12px; }
+
+    /* Smartphone: Angaben untereinander statt nebeneinander */
+    @media (max-width: 700px) {
+        .med-item > summary { grid-template-columns: 1em minmax(0, 1fr); }
+        .med-item > summary > span { grid-column: 2; }
+        .med-item > summary::before { grid-row: 1; }
+        .med-item > summary > span:not(.med-name) {
+        display: grid;
+        grid-template-columns: var(--med-label-width) minmax(0, 1fr);
+        column-gap: 16px;
+    }
+    .med-item > summary .med-label { font-size: inherit; }
+    }
+
+    @media print {
+        .med-item { break-inside: avoid; }
+        .med-item > summary { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     }
 </style>
 {/moreStyles}
 
 <h1>Aktuelle Medikation - Patient {pid}</h1>
-<h3>Medication Statements</h3>
-<div class="">
-    <table class="w3-table">
-        <thead>
-        <th>Medikament</th>
-        <th>Morgen</th>
-        <th>Mittag</th>
-        <th>Abend</th>
-        <th>Nacht</th>
-        <th>Einnahme</th>
-        <th>Grund</th>
-        <th>Gültigkeit</th>
-        <th>Kommentar</th>
-        </thead>
-        <tbody>
+
+<div class="w3-row">
+    <section class="med-section">
         {#for ms in medicationStatements}
         {#let dosage=fhir:dosageScheme(ms.dosage)}
-        <tr>
-            <td>{ms.medicationText()}</td>
-            <td>{dosage.morning}{#if dosage.morning}<div class="smallerText">{m:'' + dosage.unit}</div>{/if}</td>
-            <td>{dosage.noon}{#if dosage.noon}<div class="smallerText">{m:'' + dosage.unit}</div>{/if}</td>
-            <td>{dosage.evening}{#if dosage.evening}<div class="smallerText">{m:'' + dosage.unit}</div>{/if}</td>
-            <td>{dosage.night}{#if dosage.night}<div class="smallerText">{m:'' + dosage.unit}</div>{/if}</td>
-            <td>{msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</td>
-            <td>{ms.reasonCodeFirstRep.text}</td>
-            <td>{msg:periodText(dosage.startDate, dosage.endDate)}</td>
-            <td>{#for note in ms.note}
-                {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
-                {/for}</td>
-        </tr>
-        <tr>
-            <td style="text-align: right;">Quelle</td>
-            <td colspan="9" style="text-align: left;">{ms.informationSourceText()}</td>
-        </tr>
+        <details class="med-item">
+            <summary>
+                <span class="med-name">{ms.medicationText()}</span>
+                <span><span class="med-label">Schema:</span> <span>{dosage.morningOrZero} - {dosage.noonOrZero} - {dosage.eveningOrZero} - {dosage.nightOrZero} {m:'' + dosage.unit}</span></span>
+                <span><span class="med-label">Gültigkeit:</span> <span>{msg:periodText(dosage.startDate, dosage.endDate)}</span></span>
+                <span><span class="med-label">Grund:</span> <span>{ms.reasonCodeFirstRep.text}</span></span>
+            </summary>
+            <div class="med-details">
+                <div><span class="med-label">Anwendung:</span> <span>{msg:routeAndPatientText(dosage.route, dosage.patientInstruction)}</span></div>
+                <div><span class="med-label">Quelle:</span> <span>{ms.informationSourceText()}</span></div>
+                <div><span class="med-label">Kommentar(e):</span> <span>
+                    {#for note in ms.note}
+                        {#if note.hasTime()}{note.getTime().formatDate()}: {/if}{note.text}<br/>
+                    {/for}
+                    {#if ms.note.isEmpty()}-{/if}
+                </span></div>
+            </div>
+        </details>
         {/let}
         {/for}
-        </tbody>
-    </table>
+    </section>
 </div>
 
-<h3>Dokumente</h3>
-<div>
-    <table class="tableSimple">
-        <tr>
-            <th>Medication Card</th>
-            <td><a href="{uri:MedicationCardController.createMedicationCard(pid, true)}">Download</a></td>
-            <td><a href="{uri:MedicationCardController.createMedicationCard(pid, false)}" target="_blank">Anzeigen</a></td>
-        </tr>
-    </table>
+<div class="w3-row">
+    <h3>Dokumente</h3>
+    <div class="w3-container w3-threequarter">
+        <table class="tableSimple">
+            <tr>
+                <th>Medication Card</th>
+                <td><a href="{uri:MedicationCardController.createMedicationCard(pid, true)}">Download</a></td>
+                <td><a href="{uri:MedicationCardController.createMedicationCard(pid, false)}" target="_blank">Anzeigen</a></td>
+            </tr>
+        </table>
+    </div>
 </div>
+
 {/include}
