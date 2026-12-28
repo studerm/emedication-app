@@ -1,8 +1,11 @@
 package com.cistec.emed.ui.util;
 
+import com.cistec.emed.model.DispenseRequest;
+import com.cistec.emed.model.Quantity;
 import com.cistec.emed.model.history.HistoryRealm;
 import com.cistec.emed.model.history.Mutation;
 import io.quarkus.qute.TemplateExtension;
+import org.apache.commons.lang3.tuple.Pair;
 import org.hl7.fhir.r4.model.*;
 
 import java.text.DateFormat;
@@ -13,10 +16,12 @@ import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
-import static com.cistec.emed.service.fhir.EMedFhirHelper.getFirstIdentifier;
+import static com.cistec.emed.service.fhir.EMedFhirHelper.*;
 
 @TemplateExtension
 public class ExtensionMethods {
+
+    // TODO: refactor helper methods to get latest/current resource (e.g. latestMedicationStatement, dispenseRequestInfo) > generify
 
     public static String uiText(LocalDateTime dateTime) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -145,5 +150,37 @@ public class ExtensionMethods {
             builder.append(", ").append(humanName.getGivenAsSingleString());
         }
         return builder.toString();
+    }
+
+    public static DispenseRequest dispenseRequestInfo(List<Mutation> mutationList) {
+        for (Mutation mutation : mutationList) {
+            if (mutation.realm() != HistoryRealm.PRESCRIPTION) {
+                throw new IllegalArgumentException("Dispense-Request info lookup only supported for PRESCRIPTION realm");
+            }
+            if (mutation.isPadvWithChange()) {
+                MedicationRequest request = (MedicationRequest) mutation.changedResource();
+                return dispenseRequest(request.getDispenseRequest(), request.getSubstitution());
+            } else if (mutation.getResourceType() == ResourceType.MedicationRequest) {
+                MedicationRequest request = (MedicationRequest) mutation.resource();
+                return dispenseRequest(request.getDispenseRequest(), request.getSubstitution());
+            }
+        }
+        throw new IllegalStateException("Failed to find Dispense-Request info in history");
+    }
+
+    public static Pair<String, Quantity> dispenseDetail(List<Mutation> mutationList) {
+        for (Mutation mutation : mutationList) {
+            if (mutation.realm() != HistoryRealm.DISPENSE) {
+                throw new IllegalArgumentException("Dispense detail lookup only supported for DISPENSE realm");
+            }
+            if (mutation.getResourceType() == ResourceType.MedicationDispense) {
+                MedicationDispense dispense = (MedicationDispense) mutation.resource();
+                return Pair.of(ResourceType.MedicationDispense.name(), dispenseQuantity(dispense.getQuantity()));
+            } else if (mutation.getResourceType() == ResourceType.MedicationAdministration) {
+                MedicationAdministration administration = (MedicationAdministration) mutation.resource();
+                return Pair.of(ResourceType.MedicationAdministration.name(), dispenseQuantity(administration.getDosage().getDose()));
+            }
+        }
+        throw new IllegalStateException("Failed to find MedicationDispense / MedicationAdministration in history");
     }
 }

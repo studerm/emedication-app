@@ -2,6 +2,13 @@
     <summary>
         <span class="med-name">{historyOfPrescription.medicationText()}</span>
         <span><span class="med-label">Letzte Änderung:</span> <span>{historyOfPrescription.first.dateTime.uiText()}</span></span>
+        {#let dispenseReq=historyOfPrescription.dispenseRequestInfo()}
+        {#if dispenseReq.quantityCount}
+            <span><span class="med-label">Abgabe:</span> <span>{dispenseReq.quantityCount} {m:'' + dispenseReq.quantityUnitOrDefault} / {dispenseReq.repeatsCount} Wiederholung(en)</span></span>
+        {#else}
+            <span><span class="med-label">Abgabezeitraum:</span> <span>{msg:periodText(dispenseReq.startDate, dispenseReq.endDate)}</span></span>
+        {/if}
+        {/let}
         <span class="med-status"></span>
     </summary>
     <div class="med-history">

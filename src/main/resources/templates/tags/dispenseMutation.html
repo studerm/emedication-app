@@ -2,8 +2,13 @@
     <summary>
         <span class="med-name">{historyOfDispense.medicationText()}</span>
         <span><span class="med-label">Datum:</span> <span>{historyOfDispense.first.dateTime.uiText()}</span></span>
-        <!-- <span><span class="med-label">Abgabe:</span> <span>1 Packung</span></span> -->
-        <!-- <span><span class="med-label">Substitution:</span> <span>Ja (aequivalent)</span></span> -->
+        {#let dispenseDetail=historyOfDispense.dispenseDetail()}
+        {#if dispenseDetail.key == 'MedicationDispense'}
+            <span><span class="med-label">Abgabe:</span> <span>{dispenseDetail.value.value} {m:'' + dispenseDetail.value.unitOrDefault}</span></span>
+        {#else if dispenseDetail.key == 'MedicationAdministration'}
+            <span><span class="med-label">Verabreichung:</span> <span>{dispenseDetail.value.doseValue} {m:'' + dispenseDetail.value.doseUnitOrDefault}</span></span>
+        {/if}
+        {/let}
         <span class="med-status"></span>
     </summary>
     <div class="med-history">
@@ -20,8 +25,8 @@
             <!-- MedicationDispense resource -->
             {#if medicationDispense.fhirType == 'MedicationDispense'}
             {#let
-            dispenseQuantity=fhir:dispenseQuantity(medicationDispense.quantity)
-            substitution=fhir:dispenseSubstitition(medicationDispense.substitution)}
+                dispenseQuantity=fhir:dispenseQuantity(medicationDispense.quantity)
+                substitution=fhir:dispenseSubstitition(medicationDispense.substitution)}
             <div><span class="med-label">Status:</span> <span>{medicationDispense.status.toCode()}</span></div>
             <div><span class="med-label">Medikament:</span> <span>{medicationDispense.medicationCodingText()}</span></div>
             <div><span class="med-label">Abgabe:</span> <span>{dispenseQuantity.value} {m:'' + dispenseQuantity.unitOrDefault}</span></div>
