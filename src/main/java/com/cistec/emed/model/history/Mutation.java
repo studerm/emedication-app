@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import static com.cistec.emed.service.fhir.EMedFhirHelper.toLocalDateTime;
 
@@ -55,6 +56,22 @@ public record Mutation(
             }
             default -> resource;
         };
+    }
+
+    public Optional<Medication> getMedication() {
+        DomainResource domRes = getRealmResource();
+        if (domRes == null) {
+            return Optional.empty();
+        }
+        Type medicationRef = switch (domRes.getResourceType()) {
+            case MedicationStatement -> ((MedicationStatement) domRes).getMedication();
+            case MedicationRequest -> ((MedicationRequest) domRes).getMedication();
+            case MedicationDispense -> ((MedicationDispense) domRes).getMedication();
+            case MedicationAdministration -> ((MedicationAdministration) domRes).getMedication();
+            default -> null;
+        };
+        assert medicationRef != null;
+        return Optional.ofNullable((Medication) ((Reference) medicationRef).getResource());
     }
 
     public DomainResource getAuthorInfo() {

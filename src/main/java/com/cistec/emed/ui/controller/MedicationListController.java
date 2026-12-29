@@ -56,7 +56,11 @@ public class MedicationListController extends Controller {
 
         Map<ResourceType, List<? extends DomainResource>> resourceMap = getAggregatedResources(pid);
         Map<HistoryRealm, List<List<Mutation>>> historyMap = historyCalculator.buildHistoryMap(resourceMap);
-        return Templates.medicationListView(pid, historyMap.get(HistoryRealm.MEDICATION), historyMap.get(HistoryRealm.PRESCRIPTION), historyMap.get(HistoryRealm.DISPENSE));
+        return Templates.medicationListView(pid,
+                sortedLists(historyMap, HistoryRealm.MEDICATION),
+                sortedLists(historyMap, HistoryRealm.PRESCRIPTION),
+                sortedLists(historyMap, HistoryRealm.DISPENSE));
+
     }
 
     @Path("/emed/medicationlist")
@@ -86,4 +90,20 @@ public class MedicationListController extends Controller {
         return medicationListAggregator.aggregateResources(emedDocuments);
     }
 
+    private List<List<Mutation>> sortedLists(Map<HistoryRealm, List<List<Mutation>>> historyMap, HistoryRealm realm) {
+        List<List<Mutation>> mutationList = historyMap.get(realm);
+        mutationList.sort(Comparator.comparing(this::getLatestMedicationName));
+        return mutationList;
+    }
+
+    private String getLatestMedicationName(List<Mutation> mutationList) {
+        Medication medication = mutationList.stream()
+                .map(Mutation::getMedication)
+                .filter(Optional::isPresent)
+                .findFirst()
+                .get().orElseThrow(() -> new IllegalStateException("Failed to find medication info in history list"));
+
+        CodeableConcept medicationCode = medication.getCode();
+        return medicationCode.hasText() ? medicationCode.getText() : medicationCode.getCodingFirstRep().getDisplay();
+    }
 }
