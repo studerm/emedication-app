@@ -99,9 +99,9 @@ public class MedicationListController extends Controller {
     private String getLatestMedicationName(List<Mutation> mutationList) {
         Medication medication = mutationList.stream()
                 .map(Mutation::getMedication)
-                .filter(Optional::isPresent)
+                .filter(Objects::nonNull)
                 .findFirst()
-                .get().orElseThrow(() -> new IllegalStateException("Failed to find medication info in history list"));
+                .orElseThrow(() -> new IllegalStateException("Failed to find medication info in history list"));
 
         CodeableConcept medicationCode = medication.getCode();
         return medicationCode.hasText() ? medicationCode.getText() : medicationCode.getCodingFirstRep().getDisplay();

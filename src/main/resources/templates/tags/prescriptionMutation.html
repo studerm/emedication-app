@@ -2,7 +2,7 @@
     <summary>
         <span class="med-name">{historyOfPrescription.medicationText()}</span>
         <span><span class="med-label">Letzte Änderung:</span> <span>{historyOfPrescription.first.dateTime.uiText()}</span></span>
-        {#let dispenseReq=historyOfPrescription.dispenseRequestInfo()}
+        {#let dispenseReq=pre:dispenseInfoOfPrescription(historyOfPrescription)}
         {#if dispenseReq.quantityCount}
             <span><span class="med-label">Abgabe:</span> <span>{dispenseReq.quantityCount} {m:'' + dispenseReq.quantityUnitOrDefault} / {dispenseReq.repeatsCount} Wiederholung(en)</span></span>
         {#else}
@@ -23,8 +23,8 @@
             {#let medicationRequest?=mutation.realmResource}
             {#if medicationRequest}
             {#let
-            dosage=fhir:dosageScheme(medicationRequest.dosageInstruction)
-            dispenseReq=fhir:dispenseRequest(medicationRequest.dispenseRequest, medicationRequest.substitution)}
+                dosage=med:dosageScheme(medicationRequest.dosageInstruction)
+                dispenseReq=pre:dispenseRequest(medicationRequest.dispenseRequest, medicationRequest.substitution)}
             <div><span class="med-label">Status:</span> <span>{medicationRequest.status.toCode()}</span></div>
             <div><span class="med-label">Medikament:</span> <span>{medicationRequest.medicationText()}</span></div>
             <div><span class="med-label">Schema:</span> <span>{dosage.morningOrZero} - {dosage.noonOrZero} - {dosage.eveningOrZero} - {dosage.nightOrZero} {m:'' + dosage.unit}</span></div>

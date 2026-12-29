@@ -2,11 +2,11 @@
     <summary>
         <span class="med-name">{historyOfDispense.medicationText()}</span>
         <span><span class="med-label">Datum:</span> <span>{historyOfDispense.first.dateTime.uiText()}</span></span>
-        {#let dispenseDetail=historyOfDispense.dispenseDetail()}
+        {#let dispenseDetail=dis:dispenseQuantities(historyOfDispense)}
         {#if dispenseDetail.key == 'MedicationDispense'}
             <span><span class="med-label">Abgabe:</span> <span>{dispenseDetail.value.value} {m:'' + dispenseDetail.value.unitOrDefault}</span></span>
         {#else if dispenseDetail.key == 'MedicationAdministration'}
-            <span><span class="med-label">Verabreichung:</span> <span>{dispenseDetail.value.doseValue} {m:'' + dispenseDetail.value.doseUnitOrDefault}</span></span>
+            <span><span class="med-label">Verabreichung:</span> <span>{dispenseDetail.value.value} {m:'' + dispenseDetail.value.unitOrDefault}</span></span>
         {/if}
         {/let}
         <span class="med-status"></span>
@@ -25,17 +25,17 @@
             <!-- MedicationDispense resource -->
             {#if medicationDispense.fhirType == 'MedicationDispense'}
             {#let
-                dispenseQuantity=fhir:dispenseQuantity(medicationDispense.quantity)
-                substitution=fhir:dispenseSubstitition(medicationDispense.substitution)}
+                dispenseQuantity=dis:dispenseQuantity(medicationDispense.quantity)
+                substitution=dis:dispenseSubstitition(medicationDispense.substitution)}
             <div><span class="med-label">Status:</span> <span>{medicationDispense.status.toCode()}</span></div>
-            <div><span class="med-label">Medikament:</span> <span>{medicationDispense.medicationCodingText()}</span></div>
+            <div><span class="med-label">Medikament:</span> <span>{medicationDispense.medicationCodingDisplay()}</span></div>
             <div><span class="med-label">Abgabe:</span> <span>{dispenseQuantity.value} {m:'' + dispenseQuantity.unitOrDefault}</span></div>
             <div><span class="med-label">Substitution:</span> <span>{m:'' + substitution.substituted} {#if substitution.coding}({m:'' + substitution.coding}){/if}</span></div>
             {/let}
 
             <!-- MedicationAdministration resource -->
             {#else if medicationDispense.fhirType == 'MedicationAdministration'}
-            {#let dosage=fhir:dispenseDosage(medicationDispense.dosage)}
+            {#let dosage=dis:dispenseDosage(medicationDispense.dosage)}
             <div><span class="med-label">Status:</span> <span>{medicationDispense.status.toCode()}</span></div>
             <div><span class="med-label">Medikament:</span> <span>{medicationDispense.medicationText()}</span></div>
             <div><span class="med-label">Grund:</span> <span>{medicationDispense.reasonCodeFirstRep.text}</span></div>

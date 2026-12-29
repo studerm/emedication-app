@@ -1,11 +1,8 @@
 package com.cistec.emed.ui.util;
 
-import com.cistec.emed.model.DispenseRequest;
-import com.cistec.emed.model.Quantity;
 import com.cistec.emed.model.history.HistoryRealm;
 import com.cistec.emed.model.history.Mutation;
 import io.quarkus.qute.TemplateExtension;
-import org.apache.commons.lang3.tuple.Pair;
 import org.hl7.fhir.r4.model.*;
 
 import java.text.DateFormat;
@@ -21,8 +18,6 @@ import static com.cistec.emed.service.fhir.EMedFhirHelper.*;
 @TemplateExtension
 public class ExtensionMethods {
 
-    // TODO: refactor helper methods to get latest/current resource (e.g. latestMedicationStatement, dispenseRequestInfo) > generify
-
     public static String uiText(LocalDateTime dateTime) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
         return formatter.format(dateTime);
@@ -33,28 +28,29 @@ public class ExtensionMethods {
         return formatter.format(date);
     }
 
-    // -- CH:EMED specific methods ---
+    // -- CH:EMED: medication text (medication > codeable concept > text) ---
 
-    // TODO: consider merging the med-uiText methods (param to define if coding or text is preferred)
-
-    public static String medicationText(Type medicationRef) {
-        Medication medication = (Medication) ((Reference) medicationRef).getResource();
-        return medication != null ? uiText(medication) : "?";
-    }
-
-    public static String uiText(Medication medication) {
+    public static String medicationText(Medication medication) {
         CodeableConcept codeableConcept = medication.getCode();
         if (codeableConcept.hasText()) {
             return codeableConcept.getText();
         }
-        /* TODO: verify if needed (text is without, coding with number of meds)
-        if (codeableConcept.hasCoding()) {
-            Coding coding = codeableConcept.getCodingFirstRep();
-            if (coding.hasDisplay()) {
-                return coding.getDisplay();
-            }
-        } */
         return "?";
+    }
+
+    public static String medicationText(Type medicationRef) {
+        Medication medication = (Medication) ((Reference) medicationRef).getResource();
+        return medication != null ? medicationText(medication) : "?";
+    }
+
+    public static String medicationText(DomainResource resource) {
+        return switch (resource.getResourceType()) {
+            case MedicationStatement -> medicationText(((MedicationStatement) resource).getMedication());
+            case MedicationRequest -> medicationText(((MedicationRequest) resource).getMedication());
+            case MedicationDispense -> medicationText(((MedicationDispense) resource).getMedication());
+            case MedicationAdministration -> medicationText(((MedicationAdministration) resource).getMedication());
+            default -> "No medication info found in resource with type=" + resource.getResourceType().name();
+        };
     }
 
     public static String medicationText(List<Mutation> mutationList) {
@@ -70,22 +66,9 @@ public class ExtensionMethods {
                 + Objects.requireNonNull(getFirstIdentifier(mutationList.getFirst().resource())).getValue());
     }
 
-    public static String medicationText(DomainResource resource) {
-        return switch (resource.getResourceType()) {
-            case MedicationStatement -> medicationText(((MedicationStatement) resource).getMedication());
-            case MedicationRequest -> medicationText(((MedicationRequest) resource).getMedication());
-            case MedicationDispense -> medicationText(((MedicationDispense) resource).getMedication());
-            case MedicationAdministration -> medicationText(((MedicationAdministration) resource).getMedication());
-            default -> "No medication info found in resource with type=" + resource.getResourceType().name();
-        };
-    }
+    // -- CH:EMED: medication coding (medication > codeable concept > coding > display) ---
 
-    public static String medicationCodingText(Type medicationRef) {
-        Medication medication = (Medication) ((Reference) medicationRef).getResource();
-        return medication != null ? uiCodingText(medication) : "?";
-    }
-
-    public static String uiCodingText(Medication medication) {
+    public static String medicationCodingDisplay(Medication medication) {
         CodeableConcept codeableConcept = medication.getCode();
         if (codeableConcept.hasCoding()) {
             Coding coding = codeableConcept.getCodingFirstRep();
@@ -96,15 +79,22 @@ public class ExtensionMethods {
         return "?";
     }
 
-    public static String medicationCodingText(DomainResource resource) {
+    public static String medicationCodingDisplay(Type medicationRef) {
+        Medication medication = (Medication) ((Reference) medicationRef).getResource();
+        return medication != null ? medicationCodingDisplay(medication) : "?";
+    }
+
+    public static String medicationCodingDisplay(DomainResource resource) {
         return switch (resource.getResourceType()) {
-            case MedicationStatement -> medicationCodingText(((MedicationStatement) resource).getMedication());
-            case MedicationRequest -> medicationCodingText(((MedicationRequest) resource).getMedication());
-            case MedicationDispense -> medicationCodingText(((MedicationDispense) resource).getMedication());
-            case MedicationAdministration -> medicationCodingText(((MedicationAdministration) resource).getMedication());
+            case MedicationStatement -> medicationCodingDisplay(((MedicationStatement) resource).getMedication());
+            case MedicationRequest -> medicationCodingDisplay(((MedicationRequest) resource).getMedication());
+            case MedicationDispense -> medicationCodingDisplay(((MedicationDispense) resource).getMedication());
+            case MedicationAdministration -> medicationCodingDisplay(((MedicationAdministration) resource).getMedication());
             default -> "No medication info found in resource with type=" + resource.getResourceType().name();
         };
     }
+
+    // -- CH:EMED: MedicationStatement related
 
     public static MedicationStatement latestMedicationStatement(List<Mutation> mutationList) {
         for (Mutation mutation : mutationList) {
@@ -119,6 +109,8 @@ public class ExtensionMethods {
         }
         throw new IllegalStateException("Failed to find MedicationStatement in history");
     }
+
+    // -- CH:EMED: author / info-source related
 
     public static String informationSourceText(MedicationStatement statement) {
         return authorInfoText((DomainResource) statement.getInformationSource().getResource());
@@ -152,35 +144,4 @@ public class ExtensionMethods {
         return builder.toString();
     }
 
-    public static DispenseRequest dispenseRequestInfo(List<Mutation> mutationList) {
-        for (Mutation mutation : mutationList) {
-            if (mutation.realm() != HistoryRealm.PRESCRIPTION) {
-                throw new IllegalArgumentException("Dispense-Request info lookup only supported for PRESCRIPTION realm");
-            }
-            if (mutation.isPadvWithChange()) {
-                MedicationRequest request = (MedicationRequest) mutation.changedResource();
-                return dispenseRequest(request.getDispenseRequest(), request.getSubstitution());
-            } else if (mutation.getResourceType() == ResourceType.MedicationRequest) {
-                MedicationRequest request = (MedicationRequest) mutation.resource();
-                return dispenseRequest(request.getDispenseRequest(), request.getSubstitution());
-            }
-        }
-        throw new IllegalStateException("Failed to find Dispense-Request info in history");
-    }
-
-    public static Pair<String, Quantity> dispenseDetail(List<Mutation> mutationList) {
-        for (Mutation mutation : mutationList) {
-            if (mutation.realm() != HistoryRealm.DISPENSE) {
-                throw new IllegalArgumentException("Dispense detail lookup only supported for DISPENSE realm");
-            }
-            if (mutation.getResourceType() == ResourceType.MedicationDispense) {
-                MedicationDispense dispense = (MedicationDispense) mutation.resource();
-                return Pair.of(ResourceType.MedicationDispense.name(), dispenseQuantity(dispense.getQuantity()));
-            } else if (mutation.getResourceType() == ResourceType.MedicationAdministration) {
-                MedicationAdministration administration = (MedicationAdministration) mutation.resource();
-                return Pair.of(ResourceType.MedicationAdministration.name(), dispenseQuantity(administration.getDosage().getDose()));
-            }
-        }
-        throw new IllegalStateException("Failed to find MedicationDispense / MedicationAdministration in history");
-    }
 }

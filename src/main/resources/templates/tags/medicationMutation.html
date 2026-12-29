@@ -16,7 +16,7 @@
             </div>
             {#let medicationStatement?=mutation.realmResource}
             {#if medicationStatement}
-            {#let dosage=fhir:dosageScheme(medicationStatement.dosage)}
+            {#let dosage=med:dosageScheme(medicationStatement.dosage)}
             <div><span class="med-label">Status:</span> <span>{medicationStatement.status.toCode()}</span></div>
             <div><span class="med-label">Medikament:</span> <span>{medicationStatement.medicationText()}</span></div>
             <div><span class="med-label">Grund:</span> <span>{medicationStatement.reasonCodeFirstRep.text}</span></div>

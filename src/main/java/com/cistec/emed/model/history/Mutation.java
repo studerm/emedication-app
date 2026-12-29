@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import static com.cistec.emed.service.fhir.EMedFhirHelper.toLocalDateTime;
 
@@ -20,8 +19,25 @@ public record Mutation(
         DomainResource changedResource
 ) {
 
+    public Identifier getDocumentIdentifier() {
+        return ((Identifier) parentLink.getExtensionByUrl("externalDocumentId").getValue());
+    }
+
+    public Identifier getResourceIdentifier() {
+        return ((Identifier) parentLink.getExtensionByUrl("id").getValue());
+    }
+
     public ResourceType getResourceType() {
         return resource.getResourceType();
+    }
+
+    // PADV with type "CHANGE": changedResource set in case of MEDICATION / PRESCRIPTION
+    public boolean isPadvWithChange() {
+        if (resource.getResourceType() != ResourceType.Observation) {
+            return false;
+        }
+        PADVCode code = PADVCode.valueOf(((Observation) resource).getCode().getCodingFirstRep().getCode());
+        return code == PADVCode.CHANGE;
     }
 
     public LocalDateTime getDateTime() {
@@ -33,15 +49,6 @@ public record Mutation(
             case Observation -> DateUtils.toLocalDateTime(((Observation) resource).getIssued());
             default -> throw new IllegalArgumentException("DateTime lookup not supported for resourceType=" + resource.getResourceType().name());
         };
-    }
-
-    // Medication depending on resource / PADV type
-    public boolean isPadvWithChange() {
-        if (resource.getResourceType() != ResourceType.Observation) {
-            return false;
-        }
-        PADVCode code = PADVCode.valueOf(((Observation) resource).getCode().getCodingFirstRep().getCode());
-        return code == PADVCode.CHANGE;
     }
 
     public DomainResource getRealmResource() {
@@ -58,20 +65,19 @@ public record Mutation(
         };
     }
 
-    public Optional<Medication> getMedication() {
-        DomainResource domRes = getRealmResource();
-        if (domRes == null) {
-            return Optional.empty();
+    public Medication getMedication() {
+        DomainResource realmResource = getRealmResource();
+        if (realmResource == null) {
+            return null;
         }
-        Type medicationRef = switch (domRes.getResourceType()) {
-            case MedicationStatement -> ((MedicationStatement) domRes).getMedication();
-            case MedicationRequest -> ((MedicationRequest) domRes).getMedication();
-            case MedicationDispense -> ((MedicationDispense) domRes).getMedication();
-            case MedicationAdministration -> ((MedicationAdministration) domRes).getMedication();
+        Type medicationRef = switch (realmResource.getResourceType()) {
+            case MedicationStatement -> ((MedicationStatement) realmResource).getMedication();
+            case MedicationRequest -> ((MedicationRequest) realmResource).getMedication();
+            case MedicationDispense -> ((MedicationDispense) realmResource).getMedication();
+            case MedicationAdministration -> ((MedicationAdministration) realmResource).getMedication();
             default -> null;
         };
-        assert medicationRef != null;
-        return Optional.ofNullable((Medication) ((Reference) medicationRef).getResource());
+        return medicationRef != null ? (Medication) ((Reference) medicationRef).getResource() : null;
     }
 
     public DomainResource getAuthorInfo() {
@@ -104,13 +110,5 @@ public record Mutation(
             case Observation -> ((Observation) resource).getNote();
             default -> Collections.emptyList();
         };
-    }
-
-    public Identifier getDocumentIdentifier() {
-        return ((Identifier) parentLink.getExtensionByUrl("externalDocumentId").getValue());
-    }
-
-    public Identifier getResourceIdentifier() {
-        return ((Identifier) parentLink.getExtensionByUrl("id").getValue());
     }
 }

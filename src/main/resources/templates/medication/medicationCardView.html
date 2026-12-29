@@ -82,7 +82,7 @@
 <div class="w3-row">
     <section class="med-section">
         {#for ms in medicationStatements}
-        {#let dosage=fhir:dosageScheme(ms.dosage)}
+        {#let dosage=med:dosageScheme(ms.dosage)}
         <details class="med-item">
             <summary>
                 <span class="med-name">{ms.medicationText()}</span>
