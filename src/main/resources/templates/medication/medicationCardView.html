@@ -2,6 +2,13 @@
 {#title}CH:EMED - Medication Card (Statements){/title}
 {#moreStyles}
 <style>
+    :root {
+      --med-valid: #dcefdc;          /* gültig */
+      --med-expired: #ffe0b2;        /* abgelaufen */
+      --med-planned: #ffecb3;        /* geplant */
+      --med-unknown: #f1f1f1;        /* unbekannter Status */
+    }
+
     .med-section {
         --med-label-width: 8em; /* Breite der Bezeichnungen in den Details */
         padding: 16px;
@@ -20,13 +27,14 @@
         column-gap: 16px;
         align-items: center;
         padding: 8px 16px;
-        background: #f1f1f1;
+        /* background: #f1f1f1; */
+        background: var(--med-valid);
         cursor: pointer;
         list-style: none;
         overflow-wrap: anywhere;
     }
     .med-item > summary::-webkit-details-marker { display: none; }
-    .med-item > summary:hover { background: #e4e4e4; }
+    .med-item > summary:hover { filter: brightness(0.95); }
     .med-item > summary:focus-visible { outline: 2px solid #005fcc; outline-offset: 2px; }
 
     /* Pfeil als Auf-/Zuklapp-Anzeige */
@@ -40,6 +48,9 @@
         align-self: center;
     }
     .med-item[open] > summary::before { transform: rotate(45deg); }
+
+    .med-item[data-status="EXPIRED"] > summary { background: var(--med-expired); }
+    .med-item[data-status="EXPIRED"] > summary { background: var(--med-planned); }
 
     .med-name { font-weight: bold; }
 
@@ -83,7 +94,7 @@
     <section class="med-section">
         {#for ms in medicationStatements}
         {#let dosage=med:dosageScheme(ms.dosage)}
-        <details class="med-item">
+        <details class="med-item" data-status="{dosage.periodStatus}">
             <summary>
                 <span class="med-name">{ms.medicationText()}</span>
                 <span><span class="med-label">Schema:</span> <span>{dosage.morningOrZero} - {dosage.noonOrZero} - {dosage.eveningOrZero} - {dosage.nightOrZero} {m:'' + dosage.unit}</span></span>

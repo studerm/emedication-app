@@ -9,6 +9,8 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
+import static com.cistec.emed.model.PeriodStatus.*;
+
 @NoArgsConstructor
 @Getter
 public class DosageScheme {
@@ -103,5 +105,14 @@ public class DosageScheme {
 
     public BigDecimal getNightOrZero() {
         return night != null ? night : BigDecimal.ZERO;
+    }
+
+    public PeriodStatus getPeriodStatus() {
+        if (endDate != null && endDate.isBefore(LocalDate.now())) {
+            return EXPIRED;
+        } else if (startDate != null && startDate.isAfter(LocalDate.now())) {
+            return PLANNED;
+        }
+        return VALID;
     }
 }
