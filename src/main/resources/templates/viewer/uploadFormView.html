@@ -1,0 +1,21 @@
+{#include main.html}
+{#title}CH:EMED - Dokumenten Viewer{/title}
+
+<h1>Dokumenten Viewer</h1>
+
+<div class="w3-row" style="padding-bottom: 16px;">
+    <div class="w3-full w3-container">
+        {#form uri:DocumentViewController.uploadDocument() enctype="multipart/form-data"}
+        <fieldset>
+            <div class="w3-row-padding" style="margin:0 -16px;">
+                {#formElement name="file" label="CH:EMED Dokument (CARD oder LIST)" class="input-group"}
+                    {#input name="file" id="file" type="file"/}
+                {/formElement}
+            </div>
+            <button class="w3-button w3-dark-grey" type="submit" class="btn btn-primary"><i class="fa fa-upload w3-margin-right"></i> Upload</button>
+        </fieldset>
+        {/form}
+    </div>
+</div>
+
+{/include}

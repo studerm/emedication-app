@@ -44,19 +44,19 @@ public class MedicationListController extends Controller {
 
     @CheckedTemplate(basePath = "medication", requireTypeSafeExpressions = false)
     public static class Templates {
-        public static native TemplateInstance medicationListView(String pid,
+        public static native TemplateInstance medicationHistoryView(String pid,
                                                                  List<List<Mutation>> medications,
                                                                  List<List<Mutation>> prescriptions,
                                                                  List<List<Mutation>> dispenses);
     }
 
-    @Path("/emed/medication-list-view")
-    public TemplateInstance medicationListView(@NotBlank @RestQuery String pid) throws IOException {
+    @Path("/emed/medication-history-view")
+    public TemplateInstance medicationHistoryView(@NotBlank @RestQuery String pid) throws IOException {
         Log.infov("PID={0}: showing medication list entries", pid);
 
         Map<ResourceType, List<? extends DomainResource>> resourceMap = getAggregatedResources(pid);
         Map<HistoryRealm, List<List<Mutation>>> historyMap = historyCalculator.buildHistoryMap(resourceMap);
-        return Templates.medicationListView(pid,
+        return Templates.medicationHistoryView(pid,
                 sortedLists(historyMap, HistoryRealm.MEDICATION),
                 sortedLists(historyMap, HistoryRealm.PRESCRIPTION),
                 sortedLists(historyMap, HistoryRealm.DISPENSE));

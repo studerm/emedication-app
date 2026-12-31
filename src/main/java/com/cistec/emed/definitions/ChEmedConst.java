@@ -13,6 +13,8 @@ public interface ChEmedConst {
     // content types
     String CONTENT_TYPE_FHIR_JSON = "application/fhir+json";
     String CONTENT_TYPE_FHIR_XML = "application/fhir+xml";
+    String CONTENT_TYPE_JSON = "application/json";
+    String CONTENT_TYPE_XML = "application/xml";
 
     // codings of document sections
     Coding DOC_SECTION_MTP = new Coding(CODING_SYSTEM_LOINC, "77604-7", "Medication treatment plan.brief Document");

@@ -27,13 +27,17 @@ public class EMedService {
     public List<EmedDocument> loadEmedDocuments(String pid, List<Path> documentPaths) throws IOException {
         List<EmedDocument> emedDocuments = new ArrayList<>();
         for (Path path : documentPaths) {
-            emedDocuments.add(loadEmedDocument(pid, path));
+            emedDocuments.add(loadEmedDocument(pid, path, null));
         }
         return emedDocuments;
     }
 
-    public EmedDocument loadEmedDocument(String pid, Path path) throws IOException {
-        Bundle bundle = loadBundle(path);
+    public EmedDocument loadEmedDocument(String pid, Path path, String contentType) throws IOException {
+        if (contentType == null) {
+            contentType = getContentTypeFromFilename(path);
+        }
+        Bundle bundle = loadBundle(path, contentType);
+
         Composition composition = getComposition(bundle);
         String snomedCode = getTypeBySystem(composition, CODING_SYSTEM_SNOMED);
         EmedDocument emedDoc = new EmedDocument(
@@ -47,17 +51,15 @@ public class EMedService {
         return emedDoc;
     }
 
-    public Bundle loadBundle(Path path) throws IOException {
-        String contentType = getContentTypeFromFilename(path);
+    public Bundle loadBundle(Path path, String contentType) throws IOException {
         try (InputStream is = Files.newInputStream(path)) {
             return supportService.parseResource(contentType, is, Bundle.class);
         }
     }
 
-    public String loadBundleJson(Path path) throws IOException {
-        Bundle bundle = loadBundle(path);
-        return supportService.getBundleJson(bundle);
-    }
+    // TODO: add method to load bundle based on path only
+
+    // TODO - optional: add method to return bundle json (string)
 
     private String getContentTypeFromFilename(Path path) {
         String fileName = path.getFileName().toString().toLowerCase();

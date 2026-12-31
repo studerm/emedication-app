@@ -1,0 +1,8 @@
+<input name="{name}"
+       type="{type ?: 'text'}"
+       {#if placeholder??}placeholder="{placeholder}"{/if}
+       class="w3-input w3-border {#ifError name}is-invalid{/ifError}"
+       {#if id??}id="{id}"{/if}
+       maxlength="255"
+       value="{inject:flash.get(name) ?: value??}"
+       {#if placeholder??}placeholder="{placeholder}"{/if}/>

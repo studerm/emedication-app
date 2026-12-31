@@ -1,0 +1,7 @@
+<div class="w3-half w3-margin-bottom">
+    <label for="{name}">{label}</label>
+    {nested-content}
+    {#ifError name}
+    <span class="invalid-feedback">​{#error name/}</span>​
+    {/ifError}
+</div>

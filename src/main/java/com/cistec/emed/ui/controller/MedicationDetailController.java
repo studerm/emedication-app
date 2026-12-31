@@ -34,7 +34,7 @@ public class MedicationDetailController extends Controller {
     @Path("/emed/treatmentplan")
     public TemplateInstance treatmentPlan(@RestQuery String pid, @RestForm("path") String path) throws IOException {
         Log.info("PID=" + pid + ", showing MTP details for path=" + path);
-        Bundle bundle = eMedService.loadBundle(Paths.get(path));
+        Bundle bundle = eMedService.loadBundle(Paths.get(path), "application/json"); // TODO: verify if/how contentType should be retrieved
         Composition composition = getComposition(bundle);
         List<MedicationStatement> medicationStatements = getResources(List.of(composition), DOC_SECTION_MTP, MedicationStatement.class);
         return Templates.treatmentPlan(pid, composition, medicationStatements);

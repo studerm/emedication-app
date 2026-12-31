@@ -1,0 +1,100 @@
+/* Aufklappbare Einträge: Medikamente, Rezepte, Abgaben */
+:root {
+  --med-label-width: 9em;        /* Breite der Bezeichnungen */
+  --med-valid: #dcefdc;          /* gültig */
+  --med-paused: #ffecb3;         /* pausiert */
+  --med-cancelled: #f6d3d3;      /* abgebrochen */
+  --med-unknown: #f1f1f1;        /* unbekannter Status */
+}
+.med-section, .med-legend {
+  padding-right: 16px;
+  font-family: Verdana, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.med-section { margin-bottom: 24px; }
+.med-item { margin-bottom: 4px; }
+
+/* Titelzeile */
+.med-item > summary {
+  display: grid;
+  grid-template-columns: 1em minmax(0, 2fr) minmax(0, 1.7fr) minmax(0, 1.5fr) minmax(0, 1.5fr) 8em;
+  column-gap: 16px;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--med-unknown);
+  cursor: pointer;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.med-item > summary::-webkit-details-marker { display: none; }
+.med-item > summary:hover { filter: brightness(0.95); }
+.med-item > summary:focus-visible { outline: 2px solid #005fcc; outline-offset: 2px; }
+.med-item > summary::before {
+  content: "";
+  width: 0.45em;
+  height: 0.45em;
+  border: solid #444;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.med-item[open] > summary::before { transform: rotate(45deg); }
+.med-name { font-weight: bold; }
+.med-label { color: #555; }
+.med-item > summary .med-label { display: block; font-size: 12px; }
+
+/* Farbe und Statustext: gesteuert durch data-status (= Status von History-Eintrag 1) */
+.med-status { font-size: 13px; font-weight: bold; }
+.med-item:is([data-status="NEW"], [data-status="CHANGED"], [data-status="COMMENTED"], [data-status="CONFIRMED"]) > summary { background: var(--med-valid); }
+.med-item:is([data-status="NEW"], [data-status="CHANGED"], [data-status="COMMENTED"], [data-status="CONFIRMED"]) .med-status::after { content: "Gültig"; }
+.med-item:is([data-status="SUSPENDED"], [data-status="REFUSED"]) > summary { background: var(--med-paused); }
+.med-item:is([data-status="SUSPENDED"], [data-status="REFUSED"]) .med-status::after { content: "Pausiert"; }
+.med-item[data-status="CANCELLED"] > summary { background: var(--med-cancelled); }
+.med-item[data-status="CANCELLED"] .med-status::after { content: "Abgebrochen"; }
+
+/* Historie */
+.med-history { padding: 8px 16px 12px calc(32px + 1em); }
+.med-entry { padding: 8px 0; }
+.med-entry + .med-entry { border-top: 1px solid #ccc; }
+.med-entry > div:not(.med-entry-head) {
+  display: grid;
+  grid-template-columns: var(--med-label-width) minmax(0, 1fr);
+  column-gap: 16px;
+  padding: 2px 0 2px calc(1.5em + 16px);
+  overflow-wrap: anywhere;
+}
+.med-entry-head {
+  display: grid;
+  grid-template-columns: 1.5em var(--med-label-width) 10em minmax(0, 1fr);
+  column-gap: 16px;
+  padding: 2px 0;
+}
+.med-entry-status { font-weight: bold; }
+
+/* Legende */
+.med-legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+.med-legend > span { padding: 2px 12px; }
+.med-key-valid { background: var(--med-valid); }
+.med-key-paused { background: var(--med-paused); }
+.med-key-cancelled { background: var(--med-cancelled); }
+
+@media (max-width: 800px) {
+  .med-item > summary { grid-template-columns: 1em minmax(0, 1fr); }
+  .med-item > summary > span { grid-column: 2; }
+  .med-item > summary::before { grid-row: 1; }
+  .med-item > summary > span:not(.med-name):not(.med-status) {
+    display: grid;
+    grid-template-columns: var(--med-label-width) minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .med-item > summary .med-label { font-size: inherit; }
+  .med-history { padding-left: 16px; }
+  .med-entry > div:not(.med-entry-head) { padding-left: 0; column-gap: 8px; }
+  .med-entry-head { grid-template-columns: 1.5em minmax(0, 1fr); column-gap: 8px; }
+  .med-entry-head > span:not(:first-child) { grid-column: 2; }
+}
+
+@media print {
+  .med-entry { break-inside: avoid; }
+  .med-item > summary, .med-legend > span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

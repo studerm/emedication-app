@@ -1,0 +1,23 @@
+{#include main.html}
+{#title}CH:EMED - Medication Card View{/title}
+{#moreStyles}
+<link rel="stylesheet" href="/styles/card.css">
+{/moreStyles}
+<h1>Medication Card</h1>
+
+<div>Dokument: ...</div>
+<h3>Patient</h3>
+<div class="w3-row">
+    ...
+</div>
+
+<h3>Medikationen</h3>
+<div class="w3-row">
+    <section class="med-section">
+        {#for ms in medicationStatements}
+            {#cardMedicationEntry ms=ms /}
+        {/for}
+    </section>
+</div>
+
+{/include}
