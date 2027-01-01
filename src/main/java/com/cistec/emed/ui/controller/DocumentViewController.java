@@ -2,7 +2,10 @@ package com.cistec.emed.ui.controller;
 
 import com.cistec.emed.definitions.EmedDocumentType;
 import com.cistec.emed.model.EmedDocument;
+import com.cistec.emed.model.history.HistoryRealm;
+import com.cistec.emed.model.history.Mutation;
 import com.cistec.emed.service.EMedService;
+import com.cistec.emed.service.history.HistoryCalculator;
 import io.quarkiverse.renarde.Controller;
 import io.quarkus.logging.Log;
 import io.quarkus.qute.CheckedTemplate;
@@ -10,21 +13,22 @@ import io.quarkus.qute.TemplateInstance;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
-import org.hl7.fhir.r4.model.MedicationStatement;
-import org.hl7.fhir.r4.model.Patient;
+import org.hl7.fhir.r4.model.*;
 import org.jboss.resteasy.reactive.RestForm;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 import java.io.IOException;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 import static com.cistec.emed.definitions.ChEmedConst.*;
 import static com.cistec.emed.service.fhir.EMedFhirHelper.getResources;
+import static com.cistec.emed.service.history.HistoryHelper.getForRealmSortedByMedicationName;
 
 public class DocumentViewController extends Controller {
     @Inject
     EMedService eMedService;
+    @Inject
+    HistoryCalculator historyCalculator;
 
     private static final List<String> VIEWER_SUPPORTED_CONTENT_TYPES = List.of(
             CONTENT_TYPE_FHIR_JSON,
@@ -75,7 +79,13 @@ public class DocumentViewController extends Controller {
             return Templates.medicationCard(file.fileName(), patient, medicationStatements);
         } else {
             // TODO: support LIST (patient + medications + prescriptions + dispenses - same as for history view)
-            throw new IllegalArgumentException("Document type " + document.documentType() + " not yet implemented");
+            Map<HistoryRealm, List<List<Mutation>>> historyMap = historyCalculator.calculateForMedicationList(document);
+
+            // FIXME: create separate template/view
+            return MedicationListController.Templates.medicationHistoryView("n/a",
+                    getForRealmSortedByMedicationName(historyMap, HistoryRealm.MEDICATION),
+                    getForRealmSortedByMedicationName(historyMap, HistoryRealm.PRESCRIPTION),
+                    getForRealmSortedByMedicationName(historyMap, HistoryRealm.DISPENSE));
         }
     }
 }

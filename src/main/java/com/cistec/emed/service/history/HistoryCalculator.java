@@ -1,5 +1,6 @@
 package com.cistec.emed.service.history;
 
+import com.cistec.emed.model.EmedDocument;
 import com.cistec.emed.model.fhir.PADVCode;
 import com.cistec.emed.model.history.HistoryRealm;
 import com.cistec.emed.model.history.MutationType;
@@ -13,12 +14,28 @@ import java.util.stream.Collectors;
 
 import static com.cistec.emed.definitions.ChEmedConst.*;
 import static com.cistec.emed.definitions.ChEmedConst.EXT_URL_DIS;
+import static com.cistec.emed.definitions.EmedDocumentType.MEDICATION_LIST;
+import static com.cistec.emed.service.fhir.EMedFhirHelper.getResources;
 
 @ApplicationScoped
 public class HistoryCalculator {
 
+    // Calculate the history based on a Medication LIST document (Composition)
+    public Map<HistoryRealm, List<List<Mutation>>> calculateForMedicationList(EmedDocument document) {
+        if (document.documentType() != MEDICATION_LIST) {
+            throw new IllegalArgumentException("Cannot calculate medication history for document with type=" + document.documentType());
+        }
+
+        // extract resource map (lists of resources, grouped by resource type)
+        Map<ResourceType, List<? extends DomainResource>> resourcesByType = new HashMap<>(
+                getResources(List.of(document.composition()), DOC_SECTION_MEDICATION_STATEMENTS, DomainResource.class)
+                        .stream()
+                    .collect(Collectors.groupingBy(DomainResource::getResourceType)));
+        return calculateForResourcesMap(resourcesByType);
+    }
+
     // Calculate the history based on the resourceMap returned by MedicationListAggregator
-    public Map<HistoryRealm, List<List<Mutation>>> buildHistoryMap(Map<ResourceType, List<? extends DomainResource>> resourceMap) {
+    public Map<HistoryRealm, List<List<Mutation>>> calculateForResourcesMap(Map<ResourceType, List<? extends DomainResource>> resourceMap) {
         List<? extends DomainResource> newContextResources = getNewContextResources(resourceMap);
         List<Observation> pharmaceuticalAdvices = getPharmaceuticalAdvicesSorted(resourceMap.get(ResourceType.Observation));
 
@@ -86,10 +103,10 @@ public class HistoryCalculator {
 
     private List<? extends DomainResource> getNewContextResources(Map<ResourceType, List<? extends DomainResource>> resourceMap) {
         List<DomainResource> resourceList = new ArrayList<>();
-        resourceList.addAll(resourceMap.get(ResourceType.MedicationStatement));
-        resourceList.addAll(resourceMap.get(ResourceType.MedicationRequest));
-        resourceList.addAll(resourceMap.get(ResourceType.MedicationDispense));
-        resourceList.addAll(resourceMap.get(ResourceType.MedicationAdministration));
+        resourceList.addAll(resourceMap.getOrDefault(ResourceType.MedicationStatement, new ArrayList<>()));
+        resourceList.addAll(resourceMap.getOrDefault(ResourceType.MedicationRequest, new ArrayList<>()));
+        resourceList.addAll(resourceMap.getOrDefault(ResourceType.MedicationDispense, new ArrayList<>()));
+        resourceList.addAll(resourceMap.getOrDefault(ResourceType.MedicationAdministration, new ArrayList<>()));
 
         // remove resources with profiles marking them as changed (PADV related)
         List<String> profilesToFilter = List.of(PROFILE_MEDICATION_LIST_MED_STATEMENT_CHANGED, PROFILE_MEDICATION_LIST_MED_REQUEST_CHANGED);

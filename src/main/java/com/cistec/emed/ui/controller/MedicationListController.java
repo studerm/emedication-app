@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.util.*;
 
 import static com.cistec.emed.definitions.ChEmedConst.*;
+import static com.cistec.emed.service.history.HistoryHelper.getForRealmSortedByMedicationName;
 
 public class MedicationListController extends Controller {
     @Inject
@@ -55,11 +56,11 @@ public class MedicationListController extends Controller {
         Log.infov("PID={0}: showing medication list entries", pid);
 
         Map<ResourceType, List<? extends DomainResource>> resourceMap = getAggregatedResources(pid);
-        Map<HistoryRealm, List<List<Mutation>>> historyMap = historyCalculator.buildHistoryMap(resourceMap);
+        Map<HistoryRealm, List<List<Mutation>>> historyMap = historyCalculator.calculateForResourcesMap(resourceMap);
         return Templates.medicationHistoryView(pid,
-                sortedLists(historyMap, HistoryRealm.MEDICATION),
-                sortedLists(historyMap, HistoryRealm.PRESCRIPTION),
-                sortedLists(historyMap, HistoryRealm.DISPENSE));
+                getForRealmSortedByMedicationName(historyMap, HistoryRealm.MEDICATION),
+                getForRealmSortedByMedicationName(historyMap, HistoryRealm.PRESCRIPTION),
+                getForRealmSortedByMedicationName(historyMap, HistoryRealm.DISPENSE));
 
     }
 
@@ -88,22 +89,5 @@ public class MedicationListController extends Controller {
         PatientDocPaths patientDocPaths = storageService.getPatientDocPaths(pid);
         List<EmedDocument> emedDocuments = eMedService.loadEmedDocuments(pid, patientDocPaths.docPaths());
         return medicationListAggregator.aggregateResources(emedDocuments);
-    }
-
-    private List<List<Mutation>> sortedLists(Map<HistoryRealm, List<List<Mutation>>> historyMap, HistoryRealm realm) {
-        List<List<Mutation>> mutationList = historyMap.get(realm);
-        mutationList.sort(Comparator.comparing(this::getLatestMedicationName));
-        return mutationList;
-    }
-
-    private String getLatestMedicationName(List<Mutation> mutationList) {
-        Medication medication = mutationList.stream()
-                .map(Mutation::getMedication)
-                .filter(Objects::nonNull)
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Failed to find medication info in history list"));
-
-        CodeableConcept medicationCode = medication.getCode();
-        return medicationCode.hasText() ? medicationCode.getText() : medicationCode.getCodingFirstRep().getDisplay();
     }
 }
