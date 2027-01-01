@@ -22,7 +22,6 @@ import java.util.Objects;
 import static com.cistec.emed.definitions.ChEmedConst.*;
 import static com.cistec.emed.service.fhir.EMedFhirHelper.getResources;
 
-// TODO: fix redirect after post (form submit)
 public class DocumentViewController extends Controller {
     @Inject
     EMedService eMedService;
@@ -46,7 +45,6 @@ public class DocumentViewController extends Controller {
     public TemplateInstance documentUploadForm() {
         return Templates.uploadFormView();
     }
-
 
     @POST
     @Path("/viewer/upload-document")
