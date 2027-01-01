@@ -11,6 +11,7 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import org.hl7.fhir.r4.model.MedicationStatement;
+import org.hl7.fhir.r4.model.Patient;
 import org.jboss.resteasy.reactive.RestForm;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
 
@@ -38,7 +39,7 @@ public class DocumentViewController extends Controller {
     @CheckedTemplate(basePath = "viewer"/*, requireTypeSafeExpressions = false*/)
     public static class Templates {
         public static native TemplateInstance uploadFormView();
-        public static native TemplateInstance medicationCard(List<MedicationStatement> medicationStatements);
+        public static native TemplateInstance medicationCard(String fileName, Patient patient, List<MedicationStatement> medicationStatements);
     }
 
     @Path("/viewer/upload-form")
@@ -69,21 +70,14 @@ public class DocumentViewController extends Controller {
             return Templates.uploadFormView();
         }
 
-        // TODO: load resources (Med.Statements) and show in dedicated view (w/o form)
         if (document.documentType() == EmedDocumentType.MEDICATION_CARD) {
+            Patient patient = (Patient) document.composition().getSubject().getResource();
             List<MedicationStatement> medicationStatements = getResources(List.of(document.composition()), DOC_SECTION_MEDICATION_STATEMENTS, MedicationStatement.class);
             Log.infov("Loaded CARD document with {0} medication statements", medicationStatements.size());
-            // ...
-            return Templates.medicationCard(medicationStatements);
+            return Templates.medicationCard(file.fileName(), patient, medicationStatements);
+        } else {
+            // TODO: support LIST (patient + medications + prescriptions + dispenses - same as for history view)
+            throw new IllegalArgumentException("Document type " + document.documentType() + " not yet implemented");
         }
-
-        return Templates.uploadFormView();
-        //return redirect(DocumentViewController.class).documentUploadForm();
     }
-
-    /* TODO: view shall contain
-    - CARD: patient + medications (same as for CARD page)
-    - LIST: patient + medications + prescriptions + dispenses (same as for LIST page)
-     */
-
 }

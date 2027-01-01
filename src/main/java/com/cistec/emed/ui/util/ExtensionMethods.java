@@ -28,6 +28,13 @@ public class ExtensionMethods {
         return formatter.format(date);
     }
 
+    public static String uiText(Identifier identifier) {
+        if (identifier.isEmpty()) {
+            return "-";
+        }
+        return identifier.getSystem() + "|" + identifier.getValue();
+    }
+
     // -- CH:EMED: medication text (medication > codeable concept > text) ---
 
     public static String medicationText(Medication medication) {

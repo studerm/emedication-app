@@ -5,19 +5,53 @@
 {/moreStyles}
 <h1>Medication Card</h1>
 
-<div>Dokument: ...</div>
+<div class="w3-row">
+    <table>
+        <tr>
+            <td>File:</td>
+            <td>{fileName}</td>
+        </tr>
+    </table>
+</div>
+
 <h3>Patient</h3>
 <div class="w3-row">
-    ...
+    {#if patient}
+    <table>
+        <tr>
+            <td>Name:</td>
+            <td>{patient.nameFirstRep.humanNameText}</td>
+        </tr>
+        <tr>
+            <td>Geburtsdatum:</td>
+            <td>{patient.birthDate.formatDate()}</td>
+        </tr>
+        <tr>
+            <td>Geschlecht:</td>
+            <td>{patient.gender}</td>
+        </tr>
+        <tr>
+            <td>Identifikator:</td>
+            <td>{patient.identifierFirstRep.uiText}</td>
+        </tr>
+    </table>
+    {#else}
+    <div>-</div>
+    {/if}
 </div>
+
 
 <h3>Medikationen</h3>
 <div class="w3-row">
+    {#if medicationStatements}
     <section class="med-section">
         {#for ms in medicationStatements}
             {#cardMedicationEntry ms=ms /}
         {/for}
     </section>
+    {#else}
+    -
+    {/if}
 </div>
 
 {/include}
