@@ -1,0 +1,55 @@
+{#include main.html}
+{#title}CH:EMED - Medication List View{/title}
+{#moreStyles}
+<link rel="stylesheet" href="/styles/list.css">
+{/moreStyles}
+<h1>Medication List</h1>
+
+<div class="w3-row">
+    <table>
+        <tr>
+            <td>File:</td>
+            <td>{fileName}</td>
+        </tr>
+    </table>
+</div>
+
+<h3>Patient</h3>
+<div class="w3-row">
+    {#fhirPatient patient=patient /}
+</div>
+
+{#if medications}
+<div class="w3-row">
+    <h3>Medikamente</h3>
+    <div class="med-section" data-kind="medikamente">
+        {#for historyOfMed in medications}
+        {#medicationMutation historyOfMed=historyOfMed /}
+        {/for}
+    </div>
+</div>
+{/if}
+
+{#if prescriptions}
+<div class="w3-row">
+    <h3>Rezepte</h3>
+    <div class="med-section" data-kind="rezepte">
+        {#for historyOfPrescription in prescriptions}
+        {#prescriptionMutation historyOfPrescription=historyOfPrescription /}
+        {/for}
+    </div>
+</div>
+{/if}
+
+{#if dispenses}
+<div class="w3-row">
+    <h3>Abgaben / Verabreichungen</h3>
+    <div class="med-section" data-kind="abgaben">
+        {#for historyOfDispense in dispenses}
+        {#dispenseMutation historyOfDispense=historyOfDispense /}
+        {/for}
+    </div>
+</div>
+{/if}
+
+{/include}

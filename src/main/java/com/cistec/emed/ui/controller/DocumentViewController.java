@@ -43,6 +43,10 @@ public class DocumentViewController extends Controller {
     public static class Templates {
         public static native TemplateInstance uploadFormView();
         public static native TemplateInstance medicationCard(String fileName, Patient patient, List<MedicationStatement> medicationStatements);
+        public static native TemplateInstance medicationList(String fileName, Patient patient,
+                                                             List<List<Mutation>> medications,
+                                                             List<List<Mutation>> prescriptions,
+                                                             List<List<Mutation>> dispenses);
     }
 
     @Path("/viewer/upload-form")
@@ -72,20 +76,19 @@ public class DocumentViewController extends Controller {
             return Templates.uploadFormView();
         }
 
+        Patient patient = (Patient) document.composition().getSubject().getResource();
         if (document.documentType() == EmedDocumentType.MEDICATION_CARD) {
-            Patient patient = (Patient) document.composition().getSubject().getResource();
             List<MedicationStatement> medicationStatements = getResources(List.of(document.composition()), DOC_SECTION_MEDICATION_STATEMENTS, MedicationStatement.class);
             Log.infov("Loaded CARD document with {0} medication statements", medicationStatements.size());
             return Templates.medicationCard(file.fileName(), patient, medicationStatements);
         } else {
-            // TODO: support LIST (patient + medications + prescriptions + dispenses - same as for history view)
             Map<HistoryRealm, List<List<Mutation>>> historyMap = historyCalculator.calculateForMedicationList(document);
-
-            // FIXME: create separate template/view
-            return MedicationListController.Templates.medicationHistoryView("n/a",
-                    getForRealmSortedByMedicationName(historyMap, HistoryRealm.MEDICATION),
-                    getForRealmSortedByMedicationName(historyMap, HistoryRealm.PRESCRIPTION),
-                    getForRealmSortedByMedicationName(historyMap, HistoryRealm.DISPENSE));
+            List<List<Mutation>> medications = getForRealmSortedByMedicationName(historyMap, HistoryRealm.MEDICATION);
+            List<List<Mutation>> prescriptions = getForRealmSortedByMedicationName(historyMap, HistoryRealm.PRESCRIPTION);
+            List<List<Mutation>> dispenses = getForRealmSortedByMedicationName(historyMap, HistoryRealm.DISPENSE);
+            Log.infov("Loaded LIST document with {0} medications, {1} prescriptions, {2} dispenses",
+                    medications.size(), prescriptions.size(), dispenses.size());
+            return Templates.medicationList(file.fileName(), patient, medications, prescriptions, dispenses);
         }
     }
 }
