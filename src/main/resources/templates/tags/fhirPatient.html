@@ -1,0 +1,24 @@
+{#if patient}
+<div>
+    <table>
+        <tr>
+            <td>Name:</td>
+            <td>{patient.nameFirstRep.humanNameText}</td>
+        </tr>
+        <tr>
+            <td>Geburtsdatum:</td>
+            <td>{patient.birthDate.formatDate()}</td>
+        </tr>
+        <tr>
+            <td>Geschlecht:</td>
+            <td>{m:'' + patient.gender}</td>
+        </tr>
+        <tr>
+            <td>Identifikator:</td>
+            <td>{patient.identifierFirstRep.uiText}</td>
+        </tr>
+    </table>
+</div>
+{#else}
+<div>-</div>
+{/if}

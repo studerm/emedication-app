@@ -16,30 +16,8 @@
 
 <h3>Patient</h3>
 <div class="w3-row">
-    {#if patient}
-    <table>
-        <tr>
-            <td>Name:</td>
-            <td>{patient.nameFirstRep.humanNameText}</td>
-        </tr>
-        <tr>
-            <td>Geburtsdatum:</td>
-            <td>{patient.birthDate.formatDate()}</td>
-        </tr>
-        <tr>
-            <td>Geschlecht:</td>
-            <td>{patient.gender}</td>
-        </tr>
-        <tr>
-            <td>Identifikator:</td>
-            <td>{patient.identifierFirstRep.uiText}</td>
-        </tr>
-    </table>
-    {#else}
-    <div>-</div>
-    {/if}
+    {#fhirPatient patient=patient /}
 </div>
-
 
 <h3>Medikationen</h3>
 <div class="w3-row">
