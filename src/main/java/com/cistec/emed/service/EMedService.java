@@ -52,14 +52,18 @@ public class EMedService {
     }
 
     public Bundle loadBundle(Path path, String contentType) throws IOException {
+        if (contentType == null) {
+            contentType = getContentTypeFromFilename(path);
+        }
         try (InputStream is = Files.newInputStream(path)) {
             return supportService.parseResource(contentType, is, Bundle.class);
         }
     }
 
-    // TODO: add method to load bundle based on path only
-
-    // TODO - optional: add method to return bundle json (string)
+    public String loadBundleAsJson(Path path, String contentType) throws IOException {
+        Bundle bundle = loadBundle(path, contentType);
+        return supportService.getBundleJson(bundle);
+    }
 
     private String getContentTypeFromFilename(Path path) {
         String fileName = path.getFileName().toString().toLowerCase();

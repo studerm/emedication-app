@@ -72,18 +72,6 @@ public class HistoryCalculator {
         return groupByRealm(historyMap);
     }
 
-    // TODO: verify if useful / correct
-    /* private boolean isPaused(DomainResource changedResource, Mutation previousMutation) {
-        if (changedResource.getResourceType() == ResourceType.MedicationStatement) {
-            MedicationStatement changedStat = (MedicationStatement) changedResource;
-            // ...
-        } else if (changedResource.getResourceType() == ResourceType.MedicationRequest) {
-            MedicationRequest changedReq = (MedicationRequest) changedResource;
-            // ...
-        }
-        // changedRes.status vs oldRes.status
-    } */
-
     private Map<HistoryRealm, List<List<Mutation>>> groupByRealm(Map<String, List<Mutation>> historyMap) {
         Map<HistoryRealm, List<List<Mutation>>> groupedHistoryLists = new HashMap<>();
         groupedHistoryLists.put(HistoryRealm.MEDICATION, new ArrayList<>());
@@ -150,7 +138,6 @@ public class HistoryCalculator {
         };
     }
 
-    // TODO - other option: check for code=CHANGE; throw exception if no changed resource is linked in this case
     private DomainResource getChangedResource(Observation padv) {
         if (padv.hasExtension(EXT_URL_CHANGED_MED_STATEMENT)) {
             Extension changedResourceLink = padv.getExtensionByUrl(EXT_URL_CHANGED_MED_STATEMENT);

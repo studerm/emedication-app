@@ -55,7 +55,7 @@
         <th>Dateiname</th>
         <th>Typ</th>
         <th>Datum/Zeit</th>
-        <th>Status</th>
+        <!-- always 'final': <th>Status</th> -->
         <th>Identifier</th>
         <th></th>
         <th></th>
@@ -66,7 +66,7 @@
             <td>{doc.path.fileName}</td>
             <td>{m:'' + enums:i18nKey(doc.documentType)}</td>
             <td>{doc.dateTime.uiText}</td>
-            <td>{doc.status}</td>
+            <!-- always 'final': <td>{doc.status}</td> -->
             <td>{doc.identifier.value}</td>
             <td><a href="{uri:PatientController.getDocument(patient.pid, doc.path.toString(), true)}">Download</a></td>
             <td><a href="{uri:PatientController.getDocument(patient.pid, doc.path.toString(), false)}" target="_blank">Anzeigen</a></td>

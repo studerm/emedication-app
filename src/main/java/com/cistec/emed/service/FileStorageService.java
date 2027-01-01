@@ -16,7 +16,6 @@ import java.util.stream.Stream;
 
 @ApplicationScoped
 public class FileStorageService {
-    // TODO: introduce specific exception type/s
 
     @Inject
     StorageConfig config;
